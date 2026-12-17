@@ -661,10 +661,19 @@ const xk=(sec,w)=>sec+':'+w;
 const xlist=(sec,w)=>S.xdays[xk(sec,w)]||[];
 function xfind(id){for(const k in S.xdays){const d=S.xdays[k].find(x=>x.id==id);if(d)return[k,d]}return[]}
 const dayset=()=>new Set(trainings().map(x=>x.at));
-function xpTotal(){let xp=0;for(const h of S.hist)xp+=h.xp||0;
- const seen=new Set(S.hist.map(h=>h.ref));for(const k in S.log)if(S.log[k]?.done&&!seen.has('p:'+k))xp+=30;for(const f of S.free)if(!f.h)xp+=30;for(const k in S.xdays)for(const d of S.xdays[k])if(d.done&&!seen.has('x:'+d.id))xp+=30;
- for(const p in S.ch){const c=(p[0]=='W'?POOLW:POOLM);for(const x of c)if((+S.ch[p][x.id]||0)>=x.goal)xp+=p[0]=='W'?60:150}
- return xp}
+// Puntos con retroceso: cada 10 días seguidos sin entrenar se baja un nivel (nunca por debajo de Huevo I)
+const DECAY=10;
+function dDiff(a,b){return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}
+function xpTotal(){const ev={},add=(d,v)=>{d=d||today();ev[d]=(ev[d]||0)+v};
+ for(const h of S.hist)add(h.at,h.xp||0);
+ const seen=new Set(S.hist.map(h=>h.ref));for(const k in S.log)if(S.log[k]?.done&&!seen.has('p:'+k))add(S.log[k].at,30);for(const f of S.free)if(!f.h)add(f.at,30);for(const k in S.xdays)for(const d of S.xdays[k])if(d.done&&!seen.has('x:'+d.id))add(d.at,30);
+ let chx=0;for(const p in S.ch){const c=(p[0]=='W'?POOLW:POOLM);for(const x of c)if((+S.ch[p][x.id]||0)>=x.goal)chx+=p[0]=='W'?60:150}
+ const days=Object.keys(ev).sort();if(!days.length)return chx;
+ ev[days[days.length-1]]+=chx;
+ const drop=(xp,n)=>{for(let i=0;i<n;i++){const r=rankOf(xp);if(r.i==0)return Math.min(xp,LV[0]);xp=xp>r.lo?r.lo-(r.lo-LV[r.i-1]):LV[r.i-1]}return xp};
+ let xp=0,prev=null;for(const d of days){if(prev)xp=drop(xp,Math.floor((dDiff(prev,d)-1)/DECAY));xp+=ev[d];prev=d}
+ return drop(xp,Math.floor(dDiff(prev,today())/DECAY))}
+function daysIdle(){const ds=[...dayset()].sort();return ds.length?dDiff(ds[ds.length-1],today()):0}
 function streak(){const ds=[...dayset()].map(dayOfStr),wk=new Set(ds.map(monday));let m=monday(todayN()),n=0;if(!wk.has(m))m-=7;while(wk.has(m)){n++;m-=7}return n}
 function bests(){const b={};for(const h of S.hist)for(const e of h.ex)if(X[e.id]?.[1]!='cardio')for(const s of e.sets){if(!s[2])continue;const kg=+s[0]||0,rp=+s[1]||0;if(!kg)continue;const e1=kg*(1+rp/30);
  if(!b[e.id]||kg>b[e.id].kg||(kg==b[e.id].kg&&rp>b[e.id].reps))b[e.id]={kg,reps:rp,at:h.at,e1:Math.max(e1,b[e.id]?.e1||0)};else b[e.id].e1=Math.max(b[e.id].e1,e1)}return b}
@@ -687,7 +696,7 @@ function secButtons(id){const m=id=='secs3';$(id).innerHTML='<label class="secse
 function setSec(v){if(!SEC[v])return;S.sec=v;cache();const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N;R[view]()}
 for(const id of['secs','secs2','secs3'])$(id).addEventListener('change',e=>{if(!e.target.matches('[data-sec]'))return;const v=e.target.value;if(v=='mov'){show('mov');return}if(view=='mov'){view='hoy';setSec(v);show('hoy')}else setSec(v)});
 function renderPet(){const xp=xpTotal(),r=rankOf(xp),zz=sleepy(),p=r.i<20?(xp-r.lo)/(r.hi-r.lo)*100:100,nx=r.i<20?rankOf(r.hi):null;
- $('pet').innerHTML=shield(r.t,r.name,false,zz)+'<div><span class="lbl">Tu mascota</span><b>'+esc(r.name)+'</b><div class="bar"><i data-w="'+p+'%"></i></div><small>'+(zz?'Está dormida: entrena para despertarla':nx?(nx.t>r.t?'Le faltan '+(r.hi-xp)+' puntos para evolucionar a '+esc(TIERS[nx.t][0]):'Le faltan '+(r.hi-xp)+' puntos para '+esc(nx.name)):'Ha llegado a su última evolución')+'</small></div>';growBars($('pet'))}
+ $('pet').innerHTML=shield(r.t,r.name,false,zz)+'<div><span class="lbl">Tu mascota</span><b>'+esc(r.name)+'</b><div class="bar"><i data-w="'+p+'%"></i></div><small>'+(zz?(()=>{const n=DECAY-daysIdle()%DECAY;return 'Está dormida. Si no entrenas en '+n+(n==1?' día':' días')+', bajará un nivel'})():nx?(nx.t>r.t?'Le faltan '+(r.hi-xp)+' puntos para evolucionar a '+esc(TIERS[nx.t][0]):'Le faltan '+(r.hi-xp)+' puntos para '+esc(nx.name)):'Ha llegado a su última evolución')+'</small></div>';growBars($('pet'))}
 function secTotals(sec){const c=SEC[sec],wb=[];for(let w=1;w<=c.N;w++){let n=0;for(let t=0;t<3;t++)if(S.log[lk(sec,w,t)]?.done)n++;wb.push(n)}return wb}
 function nextUp(sec){const c=SEC[sec];for(let w=1;w<=c.N;w++)for(let p=0;p<3;p++){const t=ord(w)[p];if(!S.log[lk(sec,w,t)]?.done)return[w,p,t]}return null}
 function renderHoy(){
@@ -1085,11 +1094,13 @@ function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(d
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']}];
-const dDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']}];
+
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
-function welcome(){const t=today(),last=S.lastOpen,nv=S.nv||0,top=NEWS[NEWS.length-1].v;
+function welcome(){const t=today(),last=S.lastOpen,nv=S.nv||0,top=NEWS[NEWS.length-1].v,rk=rankOf(xpTotal()),pk=S.pk??rk.i;S.pk=rk.i;
+ if(rk.i<pk&&!S.active){S.lastOpen=t;cache();const n=pk-rk.i;
+  nfOpen('<div style="width:110px;height:110px;margin:0 auto">'+shield(rk.t,rk.name,false,true).replace('class="shield"','style="width:110px;height:110px"')+'</div><h3 id="nft">Tu mascota ha retrocedido</h3><p class="mut">Llevas '+daysIdle()+' días sin entrenar y ha bajado '+(n==1?'un nivel':n+' niveles')+': ahora es <b style="color:var(--ink)">'+esc(rk.name)+'</b>. Cada 10 días sin entrenar baja otro. ¡Entrena para recuperarla!</p><div class="acts"><button class="btn" data-nx>¡Voy a entrenar!</button></div>');return}
  const used=last||S.hist.length||Object.keys(S.log||{}).length;
  S.lastOpen=t;
  if(S.active||!$('wo').hidden){cache();return}
