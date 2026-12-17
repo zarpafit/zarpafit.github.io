@@ -409,14 +409,14 @@ nav.tabs button[aria-current=page] svg{color:var(--acc);transform:translateY(-1p
 .addset{margin-top:8px}
 .wobot{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
 .wobot .btn{width:100%;max-width:980px;display:block;margin:0 auto}
-.restbox{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:4;padding:14px 16px;display:flex;align-items:center;gap:14px;background:rgba(20,20,20,.97);border:1px solid var(--acc);border-radius:20px;animation:up .3s both;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.restbox{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:25;padding:14px 16px;display:flex;align-items:center;gap:14px;background:rgba(20,20,20,.97);border:1px solid var(--acc);border-radius:20px;animation:up .3s both;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .restbox svg{width:64px;height:64px;flex:none}
 .restbox .t{font-family:"Barlow Condensed",Impact,sans-serif;font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .restbox .l{font-size:13px;color:var(--mut)}
 .restbox .b{display:flex;gap:6px;margin-left:auto}
 .restbox .b button{min-width:48px}
 </style>
-<div id="wo" hidden></div>
+<div id="wo" hidden></div><div id="restbox"></div>
 
 <style>
 #sum{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -468,7 +468,7 @@ details.rk summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:60
 #sum .lbl{text-align:start;margin-top:14px}
 .addday{width:100%;margin-top:12px;border:2px dashed var(--line);background:rgba(14,14,14,.7);border-radius:18px;min-height:64px;font-weight:700;color:var(--mut)}
 .card.xcard .tag{color:var(--acc2)}
-.exbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.exbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .exbtns .small{padding-left:12px;padding-right:12px} .exbtns .delex{margin-left:auto;color:var(--mut)} .exbtns .addset{margin-top:0}
 .newex{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .woadd{width:100%;margin-top:4px;border:2px dashed var(--line);background:transparent;border-radius:14px;min-height:52px;font-weight:700;color:var(--mut)}
 </style>
@@ -786,7 +786,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const fmt=(s,o={day:'numeric',month:'long'})=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',o)};
 let db=null,uid=null,ready=false,board={},cur=1,view='hoy',mode='plan';
 const setSync=t=>{$('sync').textContent=t;$('sync').hidden=!/No se pudo|Sin conexión|sin conexión|Falta/.test(t)};
-const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues','body','supl','eat'];
+const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues','body','supl','eat','lw'];
 const tm={};
 function wr(id,data){if(!db||!ready)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{db.doc('users/'+uid+'/items/'+id).set(data).catch(()=>setSync('No se pudo guardar en tu cuenta: queda en este dispositivo'))},600)}
 function saveLog(k){S.log[k].t=Date.now();cache();wr(k,{...S.log[k]});pushBoard()}
@@ -835,7 +835,7 @@ function daysIdle(){const ds=[...dayset()].sort();return ds.length?dDiff(ds[ds.l
 function streak(){const ds=[...dayset()].map(dayOfStr),wk=new Set(ds.map(monday));let m=monday(todayN()),n=0;if(!wk.has(m))m-=7;while(wk.has(m)){n++;m-=7}return n}
 function bests(){const b={};for(const h of S.hist)for(const e of h.ex)if(X[e.id]?.[1]!='cardio')for(const s of e.sets){if(!s[2])continue;const kg=+s[0]||0,rp=+s[1]||0;if(!kg)continue;const e1=kg*(1+rp/30);
  if(!b[e.id]||kg>b[e.id].kg||(kg==b[e.id].kg&&rp>b[e.id].reps))b[e.id]={kg,reps:rp,at:h.at,e1:Math.max(e1,b[e.id]?.e1||0)};else b[e.id].e1=Math.max(b[e.id].e1,e1)}return b}
-function lastOf(id){for(let i=S.hist.length-1;i>=0;i--){const e=S.hist[i].ex.find(x=>x.id==id);if(e){const d=e.sets.filter(s=>s[2]);if(d.length)return d}}return null}
+function lastOf(id){const l=S.lw?.[id];if(l&&l.length)return l;for(let i=S.hist.length-1;i>=0;i--){const e=S.hist[i].ex.find(x=>x.id==id);if(e){const d=e.sets.filter(s=>s[2]);if(d.length)return d}}return null}
 
 // ===== NÚMEROS ANIMADOS =====
 function countUp(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(matchMedia('(prefers-reduced-motion: reduce)').matches||from==to){el.textContent=to;return}
@@ -1009,7 +1009,7 @@ $('sheet').addEventListener('click',e=>{
 let restT=null,clockT=null;
 const isCd=id=>X[id]?.[1]=='cardio';
 function exEntry([id,s,r]){const n=nSets(s),wt=WEIGHTED.has(id)||isCd(id),prev=lastOf(id),rep=parseInt(String(r))||'';
-  return{id,target:id=='wod'||s==1?r:s+' × '+r,wt,sets:Array.from({length:id=='wod'?1:n},(_,i)=>[wt?(prev?.[Math.min(i,prev.length-1)]?.[0]??''):'',wt||isIso(id)||/^\d+$/.test(String(r))?(prev?.[Math.min(i,prev.length-1)]?.[1]??rep):'',false])}}
+  return{id,prev,target:id=='wod'||s==1?r:s+' × '+r,wt,sets:Array.from({length:id=='wod'?1:n},(_,i)=>[wt?(prev?.[Math.min(i,prev.length-1)]?.[0]??''):'',wt||isIso(id)||/^\d+$/.test(String(r))?(prev?.[Math.min(i,prev.length-1)]?.[1]??rep):'',false])}}
 function woAddEx(id,n,r){const a=S.active;if(!a)return;a.ex.push(exEntry([id,Math.max(1,Math.min(10,n)),r]));cache();$('sheet').hidden=true;openWorkout();const el=$('wo').querySelector('.exc[data-e="'+(a.ex.length-1)+'"]');el?.scrollIntoView({behavior:'smooth',block:'center'});toast('Ejercicio añadido')}
 function woAddSheet(){$('sh').innerHTML='<h3>Añadir ejercicio</h3><label class="lbl" for="wasel">Ejercicio</label><select id="wasel">'+opts('')+'</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div><label class="lbl" for="wan">Series</label><input id="wan" type="number" min="1" max="10" value="3"></div><div><label class="lbl" for="war">Reps / tiempo</label><input id="war" type="text" value="10"></div></div><div class="acts" style="margin-top:12px"><button class="btn" id="waok">Añadir</button><button class="ghost" id="wanew">+ Crear ejercicio nuevo</button><button class="ghost" id="wax">Cancelar</button></div><div id="wanewbox"></div>';$('sheet').hidden=false}
 function buildWorkout(name,items,ref,sec,f){
@@ -1025,13 +1025,12 @@ function openWorkout(){const a=S.active;if(!a)return;
  $('wo').innerHTML='<div class="wotop"><div class="r1"><button class="ghost" id="woexit" aria-label="Salir del entreno">✕</button><h2>'+esc(a.name)+'</h2><span id="clock">0:00</span></div><div class="bar"><i id="wobar" style="width:0"></i></div></div>'+
  '<div class="woin"><details class="warm exc"><summary>Calentamiento · '+(a.wdone.length>=a.warm.length?'✓ hecho':a.wdone.length+'/'+a.warm.length)+'</summary><div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">'+
   a.warm.map((w,i)=>'<label class="chkl" style="margin:0"><input type="checkbox" data-wu="'+i+'"'+(a.wdone.includes(i)?' checked':'')+'> '+esc(w)+'</label>').join('')+'<button class="ghost small" id="wuall" style="margin-top:6px">Marcar todo hecho</button></div></details>'+
- a.ex.map((e,ei)=>{const prev=lastOf(e.id);return '<article class="exc pan" data-e="'+ei+'"><div class="hrow3"><div><h3>'+gIcon(e.id)+esc(exName(e.id))+'</h3><div class="tgt">Objetivo: '+esc(e.target)+'</div></div><button class="more" aria-label="Más opciones">⋯</button></div>'+
+ a.ex.map((e,ei)=>{const prev='prev' in e?e.prev:lastOf(e.id);return '<article class="exc pan" data-e="'+ei+'"><div class="hrow3"><div><h3>'+gIcon(e.id)+esc(exName(e.id))+'</h3><div class="tgt">Objetivo: '+esc(e.target)+'</div></div></div>'+
   '<div class="sets"><span class="hd">Serie</span><span class="hd">'+(isCd(e.id)?'Km':e.wt?'Kg':'—')+'</span><span class="hd">'+(e.id=='wod'?'Resultado':isCd(e.id)?'Minutos':isIso(e.id)?'Segundos':'Reps')+'</span><span class="hd"></span>'+
   e.sets.map((s,si)=>'<div class="row'+(s[2]?' on':'')+'" data-s="'+si+'"><span class="n">'+(si+1)+'</span>'+(e.wt?'<input type="number" inputmode="decimal" step="0.5" aria-label="Kilos serie '+(si+1)+'" value="'+esc(s[0])+'" data-f="0">':'<span class="dim" style="text-align:center">—</span>')+
   '<input type="'+(e.id=='wod'?'text':'text')+'" inputmode="'+(e.id=='wod'?'text':'numeric')+'" aria-label="'+(isIso(e.id)?'Segundos':'Repeticiones')+' serie '+(si+1)+'" value="'+esc(s[1])+'" data-f="1" placeholder="'+esc(e.id=='wod'?'tiempo o rondas':'')+'"><button class="ok'+(s[2]?' on':'')+'" aria-label="'+(s[2]?'Serie hecha':'Marcar serie '+(si+1))+'">'+ICK+'</button></div>').join('')+'</div>'+
   (prev&&(e.wt||isIso(e.id))?'<div class="prev">Última vez: '+prev.map(p=>isIso(e.id)?(p[1]||0)+' s':isCd(e.id)?(p[0]||0)+' km · '+(p[1]||0)+' min':(p[0]||0)+' kg × '+(p[1]||0)).join(' · ')+'</div>':'')+
-  '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>')+(tmode(e.id)&&!(TMR&&TMR.ei==ei)?'<button class="ghost small" data-tmro>⏱ '+(tmode(e.id)=='down'?'Temporizador':'Cronómetro')+'</button>':'')+'</div>'+tmrHtml(ei)+'<div class="exmenu" hidden>'+(e.sets.length>1?'<button class="ghost small delset">− Quitar una serie</button>':'')+'<button class="ghost small delex">Quitar ejercicio</button></div></article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div></div>'+
- '<div id="restbox"></div>';
+  '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>'+(e.sets.length>1?'<button class="ghost small delset" aria-label="Quitar una serie">− Serie</button>':''))+'<button class="ghost small delex">Quitar ejercicio</button>'+(tmode(e.id)&&!(TMR&&TMR.ei==ei)?'<button class="ghost small" data-tmro>⏱ '+(tmode(e.id)=='down'?'Temporizador':'Cronómetro')+'</button>':'')+'</div>'+tmrHtml(ei)+'</article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div></div>';
  woTick();clearInterval(clockT);clockT=setInterval(woTick,1000);
 }
 function woTick(){const a=S.active;if(!a||!$('clock'))return;const s=Math.floor((Date.now()-a.start)/1000);$('clock').textContent=(s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60);
@@ -1055,7 +1054,7 @@ $('wo').addEventListener('click',e=>{const a=S.active;if(!a)return;const b=e.tar
  if(b.classList.contains('delex')){if(b.dataset.sure){a.ex.splice(+ex.dataset.e,1);cache();const y=$('wo').scrollTop;openWorkout();$('wo').scrollTop=y}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez'}return}
  if(b.classList.contains('addset')){const l=E.sets[E.sets.length-1]||['','',false];E.sets.push([l[0],l[1],false]);cache();const y=$('wo').scrollTop;openWorkout();$('wo').scrollTop=y;return}
  if(b.classList.contains('ok')){const row=b.closest('.row'),si=+row.dataset.s,s=E.sets[si];
-  row.querySelectorAll('input').forEach(i=>s[+i.dataset.f]=i.value);s[2]=!s[2];b.classList.toggle('on',s[2]);row.classList.toggle('on',s[2]);b.setAttribute('aria-label',s[2]?'Serie hecha':'Marcar serie '+(si+1));
+  row.querySelectorAll('input').forEach(i=>s[+i.dataset.f]=i.value);s[2]=!s[2];if(E.wt||isIso(E.id)){const d=E.sets.filter(x=>x[2]);if(d.length){(S.lw=S.lw||{})[E.id]=d.map(x=>[x[0],x[1],true]);saveMeta('lw')}}b.classList.toggle('on',s[2]);row.classList.toggle('on',s[2]);b.setAttribute('aria-label',s[2]?'Serie hecha':'Marcar serie '+(si+1));
   cache();if(s[2]){startRest(E);try{navigator.vibrate?.(30)}catch(e){}}woTick()}});
 
 // ===== CRONÓMETRO Y TEMPORIZADOR =====
@@ -1076,7 +1075,7 @@ $('wo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!
  if(t=='rs'){TMR.acc=0;TMR.run=false;clearInterval(tmrI);woRedraw();return}
  if(t=='x'){TMR=null;clearInterval(tmrI);woRedraw();return}
  if(t=='use'){const v=tmrNow();TMR.run=false;clearInterval(tmrI);const s=E.sets.find(x=>!x[2])||E.sets[E.sets.length-1];s[1]=E.id=='wod'?mmss(v):Math.max(1,Math.round(v/60));s[2]=true;cache();TMR=null;toast('Tiempo apuntado');woRedraw()}});
-function closeWorkout(){clearInterval(clockT);TMR=null;clearInterval(tmrI);restT=null;$('wo').hidden=true;$('wo').innerHTML='';document.body.style.overflow='';renderAll()}
+function closeWorkout(){clearInterval(clockT);TMR=null;clearInterval(tmrI);restT=null;$('restbox').innerHTML='';$('wo').hidden=true;$('wo').innerHTML='';document.body.style.overflow='';renderAll()}
 function finishWorkout(){const a=S.active;const [d]=woProgress();
  if(!d){toast('Marca al menos una serie antes de terminar');return}
  const before=bests(),dur=Math.round((Date.now()-a.start)/60000),ex=a.ex.map(e=>({id:e.id,sets:e.sets.map(s=>[s[0]===''?0:+s[0]||0,e.id=='wod'?s[1]:(+s[1]||0),s[2]])}));
@@ -1366,7 +1365,7 @@ function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(d
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título (HYROX ▾) para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']}];
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título (HYROX ▾) para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']}];
 
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
