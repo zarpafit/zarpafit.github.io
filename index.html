@@ -125,6 +125,7 @@ body.locked{overflow:hidden}
  <article class="next pan" id="nextcard"></article>
  <div class="wk pan"><h3>Tu semana</h3><div class="days" id="days"></div></div>
  <div class="minich pan" id="minich"></div>
+ <div class="nut pan" id="nutday" hidden></div>
 </section>
 
 <style>
@@ -305,6 +306,53 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
   <select id="rest"><option value="45">45 segundos</option><option value="60">1 minuto</option><option value="90">1 min 30 s</option><option value="120">2 minutos</option><option value="180">3 minutos</option></select>
   <div class="acts"><button class="btn" id="savenm">Guardar</button></div>
  </div>
+
+ <div class="prof pan" id="bodyc"><h3>Tu cuerpo</h3>
+  <div class="bgrid">
+   <label><span class="lbl">Sexo</span><select id="b-sex"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
+   <label><span class="lbl">Edad</span><input id="b-age" type="number" inputmode="numeric" min="12" max="99" placeholder="años"></label>
+   <label><span class="lbl">Altura (cm)</span><input id="b-h" type="number" inputmode="decimal" min="120" max="230" placeholder="175"></label>
+   <label><span class="lbl">Peso (kg)</span><input id="b-w" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="75"></label>
+  </div>
+  <label><span class="lbl">Objetivo</span><select id="b-goal"><option value="cut">Perder grasa</option><option value="keep">Mantenerme</option><option value="bulk">Ganar músculo</option></select></label>
+  <div><span class="lbl">Días que sueles entrenar</span><div class="bdays" id="b-days"></div></div>
+  <details class="bmeas"><summary>Medidas con cinta métrica (opcional)</summary><div class="bgrid">
+   <label><span class="lbl">Cuello (cm)</span><input id="b-neck" type="number" inputmode="decimal" step="0.5"></label>
+   <label><span class="lbl">Cintura (cm)</span><input id="b-waist" type="number" inputmode="decimal" step="0.5"></label>
+   <label><span class="lbl">Cadera (cm)</span><input id="b-hip" type="number" inputmode="decimal" step="0.5"></label>
+   <label><span class="lbl">Pecho (cm)</span><input id="b-chest" type="number" inputmode="decimal" step="0.5"></label>
+   <label><span class="lbl">Brazo (cm)</span><input id="b-arm" type="number" inputmode="decimal" step="0.5"></label>
+  </div><p class="dim" style="margin:6px 0 0;font-size:13px">Cintura a la altura del ombligo, cuello por debajo de la nuez y cadera por la parte más ancha. Con cuello y cintura (y cadera si eres mujer) calculamos tu % de grasa.</p></details>
+  <div class="acts"><button class="btn" id="b-save">Guardar y apuntar medición de hoy</button></div>
+  <div id="b-res"></div>
+ </div>
+ <div class="prof pan" id="b-evo" hidden><h3>Evolución</h3><div id="b-chart"></div><ul class="blog" id="b-log"></ul></div>
+ <div class="prof pan"><h3>Suplementación</h3>
+  <ul class="supl" id="s-list"></ul>
+  <div class="bgrid s3">
+   <label><span class="lbl">Suplemento</span><input id="s-n" type="text" maxlength="40" placeholder="Creatina"></label>
+   <label><span class="lbl">Dosis</span><input id="s-d" type="text" maxlength="30" placeholder="5 g"></label>
+   <label><span class="lbl">Cuándo</span><select id="s-w"><option>En ayunas</option><option>Con el desayuno</option><option>Antes de entrenar</option><option>Después de entrenar</option><option>Con la comida</option><option>Con la cena</option><option>Antes de dormir</option><option>Cuando sea</option></select></label>
+  </div>
+  <div class="acts"><button class="ghost" id="s-add">+ Añadir suplemento</button></div>
+ </div>
+ <p class="dim" style="font-size:12px;margin:10px 4px 0">Las cifras de calorías, macros y grasa corporal son estimaciones orientativas. No sustituyen el consejo de un nutricionista o un médico.</p>
+<style>
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.bgrid.s3{grid-template-columns:1.3fr 1fr}.bgrid.s3 label:last-child{grid-column:1/-1}
+.bgrid label,#bodyc>label{display:flex;flex-direction:column;gap:4px}.bgrid .lbl,#bodyc .lbl{margin:0}
+.bdays{display:flex;gap:6px;margin-top:6px}.bdays button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#1d1d1d;color:var(--mut);font-weight:700}
+.bdays button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bmeas summary{font-weight:700;cursor:pointer;min-height:32px;color:var(--acc2)}.bmeas .bgrid{margin-top:8px}
+.bres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bres>div{background:#161616;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bres b{display:block;font-size:24px;font-family:var(--disp,inherit)}.bres small{color:var(--dim);font-size:12px}
+.kc{background:#161616;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}.kc.on{border-color:var(--acc)}
+.kc .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kc .t b{font-size:26px}.kc .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mac{font-size:13px;font-weight:600;border-radius:999px;padding:3px 9px;background:#222}.mac i{font-style:normal;color:var(--acc2)}
+.blog,.supl{list-style:none;margin:0;padding:0}.blog li,.supl li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.blog li:first-child,.supl li:first-child{border:0}.supl small{display:block;color:var(--dim)}.supl button{min-height:36px;padding:0 12px}
+.nut{margin-top:12px;padding:14px 16px}.nut h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.nut h3 span{font-size:14px;color:var(--acc2);font-family:inherit}
+.nut .chips{margin:8px 0 0}
+</style>
  <div class="prof pan"><h3>Por disciplina</h3><div class="stat" id="stats"></div></div>
  <div class="prof pan"><h3>Cuenta y compartir</h3>
   <p class="mut" style="margin:0">Has entrado como <b id="whoami" style="color:var(--ink)"></b>. Cada persona ve solo sus entrenos; en tus ligas se comparten tu nombre, tus puntos y tus números de los retos. Para competir con amigos, crea una liga en Retos y pásales el código: solo verán la liga quienes lo tengan.</p>
@@ -552,7 +600,7 @@ function sleepy(){const t=todayN(),ds=dayset();if(!ds.size)return false;for(cons
 
 // ===== ESTADO =====
 const LK='entreno-v2-'+FB.uid;
-let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],leagues:[],lsel:'',name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
+let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],body:{},supl:[],leagues:[],lsel:'',name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('hyrox-log-v1')||'{}');for(const k in old)if(!S.log[k])S.log[k]=old[k]}catch(e){}
 S.hist=S.hist||[];S.rest=S.rest||90;
@@ -564,7 +612,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const fmt=(s,o={day:'numeric',month:'long'})=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',o)};
 let db=null,uid=null,ready=false,board={},cur=1,view='hoy',mode='plan';
 const setSync=t=>{$('sync').textContent=t;$('sync').hidden=!/No se pudo|Sin conexión|sin conexión|Falta/.test(t)};
-const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues'];
+const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues','body','supl'];
 const tm={};
 function wr(id,data){if(!db||!ready)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{db.doc('users/'+uid+'/items/'+id).set(data).catch(()=>setSync('No se pudo guardar en tu cuenta: queda en este dispositivo'))},600)}
 function saveLog(k){S.log[k].t=Date.now();cache();wr(k,{...S.log[k]});pushBoard()}
@@ -640,7 +688,7 @@ function renderHoy(){
  $('days').innerHTML=wkDays.map((d,i)=>'<div>'+L[i]+'<i class="'+(ds.has(dayStr(d))?'on ':'')+(d==tn?'now':'')+'" aria-label="'+(ds.has(dayStr(d))?'Entrenado':'Sin entrenar')+'">'+parts(d).n+'</i></div>').join('');
  const c=chOf('w');
  $('minich').innerHTML='<h3>Retos de la semana</h3>'+c.list.map(x=>{const v=myVal(c.p,x.id);return '<div class="mc"><span>'+esc(x.t)+'</span><b>'+v+'/'+x.goal+'</b><div class="bar"><i data-w="'+Math.min(100,v/x.goal*100)+'%"></i></div></div>'}).join('')+'<button class="ghost" data-v2="retos">Ver retos y liga</button>';
- growBars($('minich'));
+ growBars($('minich'));renderNut();
 }
 $('v-hoy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.start){startPlan(b.dataset.start);return}
@@ -926,7 +974,57 @@ for(const box of['chw','chm'])$(box).addEventListener('click',e=>{const b=e.targ
  let a=b.dataset.a=='in'?+c.querySelector('input').value:+b.dataset.a;if(!(a>0))return;a=Math.min(a,100000);lastAdd={id,a};addCh(id,a)});
 
 // ===== PERFIL =====
-function renderPerfil(){const xp=xpTotal(),r=rankOf(xp);
+
+// ===== CUERPO Y NUTRICIÓN =====
+const BDL=['L','M','X','J','V','S','D'],GOALN={cut:'Perder grasa',keep:'Mantenerme',bulk:'Ganar músculo'};
+const bNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:null};
+function bLast(k){const l=(S.body.log||[]);for(let i=l.length-1;i>=0;i--)if(l[i][k])return l[i][k];return S.body[k]||null}
+function bCalc(){const B=S.body||{},w=bLast('w'),h=bNum(B.h),a=bNum(B.age);if(!w||!h||!a)return null;
+ const m=B.sex=='m',bmr=10*w+6.25*h-5*a+(m?-161:5),imc=w/((h/100)**2);
+ const neck=bLast('neck'),waist=bLast('waist'),hip=bLast('hip');let bf=null;
+ if(neck&&waist){if(!m&&waist>neck)bf=495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450;
+  else if(m&&hip&&waist+hip>neck)bf=495/(1.29579-0.35004*Math.log10(waist+hip-neck)+0.221*Math.log10(h))-450}
+ if(bf!=null&&(bf<2||bf>70))bf=null;
+ const f={cut:.85,keep:1,bulk:1.1}[B.goal||'keep'];
+ const day=(mult,train)=>{const k=Math.round(bmr*mult*f/10)*10,pr=Math.round(w*(B.goal=='cut'?2.2:2)),fa=Math.round(w*(train?.8:1)),ch=Math.max(0,Math.round((k-pr*4-fa*9)/4));return{k,pr,fa,ch}};
+ return{bmr:Math.round(bmr),imc,bf,w,tr:day(1.6,true),re:day(1.3,false)}}
+const imcTxt=i=>i<18.5?'Bajo peso':i<25?'Normal':i<30?'Sobrepeso':'Obesidad';
+const isTrainDay=()=>{const d=(new Date().getDay()+6)%7;return (S.body.days||[0,2,4]).includes(d)||dayset().has(today())};
+const kcRow=(t,x,on)=>'<div class="kc'+(on?' on':'')+'"><div class="t"><span>'+t+(on?' · <b style="font-size:13px;color:var(--acc2)">hoy</b>':'')+'</span><b>'+x.k.toLocaleString('es-ES')+' kcal</b></div><div class="m"><span class="mac"><i>P</i> '+x.pr+' g proteína</span><span class="mac"><i>H</i> '+x.ch+' g hidratos</span><span class="mac"><i>G</i> '+x.fa+' g grasa</span></div></div>';
+function bChart(){const l=(S.body.log||[]).filter(e=>e.w).slice(-20);if(l.length<2)return '<p class="dim" style="margin:0;font-size:14px">Apunta tu peso cada semana y aquí verás la gráfica.</p>';
+ const W=320,H=130,P=26,ws=l.map(e=>e.w),lo=Math.floor(Math.min(...ws)-1),hi=Math.ceil(Math.max(...ws)+1),x=i=>P+i*(W-P-10)/(l.length-1),y=v=>10+(hi-v)/(hi-lo)*(H-34);
+ const pts=l.map((e,i)=>x(i).toFixed(1)+','+y(e.w).toFixed(1)).join(' ');
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="Evolución del peso"><line x1="'+P+'" x2="'+(W-10)+'" y1="'+y(hi)+'" y2="'+y(hi)+'" stroke="#2c2c2c"/><line x1="'+P+'" x2="'+(W-10)+'" y1="'+y(lo)+'" y2="'+y(lo)+'" stroke="#2c2c2c"/><text x="0" y="'+(y(hi)+4)+'" fill="#8a8a8a" font-size="11">'+hi+'</text><text x="0" y="'+(y(lo)+4)+'" fill="#8a8a8a" font-size="11">'+lo+'</text><polyline points="'+pts+'" fill="none" stroke="#e11d2e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+  l.map((e,i)=>'<circle cx="'+x(i)+'" cy="'+y(e.w)+'" r="'+(i==l.length-1?4.5:3)+'" fill="'+(i==l.length-1?'#e11d2e':'#0a0a0a')+'" stroke="#e11d2e" stroke-width="2"/>').join('')+
+  '<text x="'+P+'" y="'+(H-4)+'" fill="#8a8a8a" font-size="11">'+esc(fmt(l[0].d,{day:'numeric',month:'short'}))+'</text><text x="'+(W-10)+'" y="'+(H-4)+'" fill="#8a8a8a" font-size="11" text-anchor="end">'+esc(fmt(l[l.length-1].d,{day:'numeric',month:'short'}))+'</text></svg>'}
+function renderBody(){const B=S.body||{},act=document.activeElement;
+ const set=(id,v)=>{if(act!==$(id))$(id).value=v??''};
+ set('b-sex',B.sex||'h');set('b-age',B.age);set('b-h',B.h);set('b-w',bLast('w'));set('b-goal',B.goal||'keep');
+ for(const k of['neck','waist','hip','chest','arm'])set('b-'+k,bLast(k));
+ const dd=B.days||[0,2,4];$('b-days').innerHTML=BDL.map((d,i)=>'<button type="button" data-bd="'+i+'" aria-pressed="'+dd.includes(i)+'" aria-label="'+['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]+'">'+d+'</button>').join('');
+ const c=bCalc();
+ if(!c)$('b-res').innerHTML='<p class="dim" style="margin:0;font-size:14px">Rellena edad, altura y peso para ver tus calorías.</p>';
+ else{const t=isTrainDay();$('b-res').innerHTML='<div class="bres"><div><small>IMC</small><b>'+c.imc.toFixed(1)+'</b><small>'+imcTxt(c.imc)+'</small></div><div><small>% de grasa estimado</small><b>'+(c.bf!=null?c.bf.toFixed(1)+' %':'—')+'</b><small>'+(c.bf!=null?'Fórmula de la Marina de EE. UU.':'Añade cuello y cintura'+(B.sex=='m'?' y cadera':''))+'</small></div></div>'+
+  '<div class="lbl" style="margin-top:12px">Calorías para '+esc(GOALN[B.goal||'keep'].toLowerCase())+'</div>'+kcRow('Día de entreno',c.tr,t)+kcRow('Día de descanso',c.re,!t)+
+  '<p class="dim" style="margin:8px 0 0;font-size:13px">Gasto en reposo: '+c.bmr.toLocaleString('es-ES')+' kcal. Los días de entreno llevan más hidratos para rendir y recuperar.</p>'}
+ const l=S.body.log||[];$('b-evo').hidden=!l.length;$('b-chart').innerHTML=bChart();
+ $('b-log').innerHTML=l.slice(-6).reverse().map(e=>'<li><span>'+esc(fmt(e.d))+'</span><span class="mut">'+[e.w?e.w+' kg':'',e.waist?'cintura '+e.waist:'',e.chest?'pecho '+e.chest:'',e.arm?'brazo '+e.arm:''].filter(Boolean).join(' · ')+'</span></li>').join('');
+ const SP=S.supl||[];$('s-list').innerHTML=SP.length?SP.map((x,i)=>'<li><span><b>'+esc(x.n)+'</b>'+(x.d?' · '+esc(x.d):'')+'<small>'+esc(x.w)+'</small></span><button class="ghost small" data-sdel="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>').join(''):'<li class="dim" style="font-size:14px">Aún no has apuntado ningún suplemento.</li>'}
+$('b-days').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;const i=+b.dataset.bd;let d=[...(S.body.days||[0,2,4])];d=d.includes(i)?d.filter(x=>x!=i):[...d,i].sort();S.body={...S.body,days:d};saveMeta('body');renderBody()});
+$('b-goal').onchange=()=>{S.body={...S.body,goal:$('b-goal').value};saveMeta('body');renderBody()};
+$('b-save').onclick=()=>{const g=id=>bNum($(id).value);const B={...S.body,sex:$('b-sex').value,age:g('b-age'),h:g('b-h'),goal:$('b-goal').value};
+ if(!B.age||!B.h||!g('b-w')){toast('Rellena edad, altura y peso');return}
+ const e={d:today(),w:g('b-w')};for(const k of['neck','waist','hip','chest','arm']){const v=g('b-'+k);if(v)e[k]=v}
+ const l=(B.log||[]).filter(x=>x.d!=e.d);l.push(e);l.sort((a,b)=>a.d<b.d?-1:1);B.log=l.slice(-200);S.body=B;saveMeta('body');renderBody();renderNut();toast('Medición guardada')};
+$('s-add').onclick=()=>{const n=$('s-n').value.trim();if(!n){toast('Escribe el nombre del suplemento');return}
+ S.supl=[...(S.supl||[]),{n:n.slice(0,40),d:$('s-d').value.trim().slice(0,30),w:$('s-w').value}];saveMeta('supl');$('s-n').value='';$('s-d').value='';renderBody();renderNut();toast('Suplemento añadido')};
+$('s-list').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;S.supl=(S.supl||[]).filter((_,i)=>i!=+b.dataset.sdel);saveMeta('supl');renderBody();renderNut()});
+function renderNut(){const c=bCalc(),SP=S.supl||[],el=$('nutday');if(!c&&!SP.length){el.hidden=true;return}el.hidden=false;
+ const t=isTrainDay(),x=c&&(t?c.tr:c.re);
+ el.innerHTML='<h3>Nutrición de hoy'+(c?'<span>'+(t?'Día de entreno':'Día de descanso')+'</span>':'')+'</h3>'+
+  (x?'<div class="kc on" style="margin-top:8px"><div class="t"><span>'+esc(GOALN[S.body.goal||'keep'])+'</span><b>'+x.k.toLocaleString('es-ES')+' kcal</b></div><div class="m"><span class="mac"><i>P</i> '+x.pr+' g</span><span class="mac"><i>H</i> '+x.ch+' g</span><span class="mac"><i>G</i> '+x.fa+' g</span></div></div>':'')+
+  (SP.length?'<div class="lbl" style="margin-top:12px">Suplementos</div><div class="chips">'+SP.map(s=>'<span class="chip">'+esc(s.n)+(s.d?' '+esc(s.d):'')+' · '+esc(s.w.toLowerCase())+'</span>').join('')+'</div>':'')}
+function renderPerfil(){renderBody();const xp=xpTotal(),r=rankOf(xp);
  const zz=sleepy();$('rkbig').innerHTML=shield(r.t,r.name,false,zz)+'<div><b>'+esc(r.name)+'</b><span class="mut">'+xp+' puntos</span>'+(zz?'<div class="dim" style="font-size:13px">Tu mascota está dormida: entrena para despertarla</div>':'')+'</div>';
  const p=r.i<20?(xp-r.lo)/(r.hi-r.lo)*100:100;$('xpbar').dataset.w=p+'%';
  $('xpnext').textContent=r.i<20?'Te faltan '+(r.hi-xp)+' puntos para '+rankOf(r.hi).name:'Tu mascota es Leyenda: la última evolución';
