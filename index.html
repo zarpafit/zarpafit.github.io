@@ -248,10 +248,16 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
 .add{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .add input{width:90px}
 .ptitle{margin:22px 0 0;font-size:30px;text-shadow:0 2px 8px #000}
+.lgtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.lgtop select{flex:1;min-width:160px;font-weight:700}
+.code{font-family:"Barlow Condensed",Impact,sans-serif;font-size:30px;letter-spacing:.12em;color:var(--acc2)}
+.lgform{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lgform input{flex:1;min-width:140px}
+.lgnone{display:flex;flex-direction:column;gap:12px}
 </style>
 <section id="v-retos" class="view" hidden>
  <h2 class="ph">Retos y liga</h2>
- <div class="league pan"><h3>Liga</h3><p class="sub mut" style="margin:2px 0 8px;font-size:14px">Puntos por entrenar, batir récords y completar retos</p><div id="league"></div></div>
+ <div class="league pan"><h3>Tus ligas</h3><p class="sub mut" style="margin:2px 0 8px;font-size:14px">Ligas privadas: solo entra quien tenga el código. Puntos por entrenar, batir récords y completar retos.</p><div id="lgbox"></div><div id="league"></div></div>
  <h3 class="ptitle">Esta semana</h3><div id="chw" class="chs"></div>
  <h3 class="ptitle">Este mes</h3><div id="chm" class="chs"></div>
 </section>
@@ -285,7 +291,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
  </div>
  <div class="prof pan"><h3>Por disciplina</h3><div class="stat" id="stats"></div></div>
  <div class="prof pan"><h3>Cuenta y compartir</h3>
-  <p class="mut" style="margin:0">Has entrado como <b id="whoami" style="color:var(--ink)"></b>. Cada persona ve solo sus entrenos y comparte su nombre, sus puntos y sus números de los retos. Para invitar a alguien, pásale el enlace de la app: crea su cuenta con usuario y contraseña y aparece en la liga.</p>
+  <p class="mut" style="margin:0">Has entrado como <b id="whoami" style="color:var(--ink)"></b>. Cada persona ve solo sus entrenos; en tus ligas se comparten tu nombre, tus puntos y tus números de los retos. Para competir con amigos, crea una liga en Retos y pásales el código: solo verán la liga quienes lo tengan.</p>
   <div class="acts"><button class="ghost" id="install" hidden>Instalar en la pantalla de inicio</button><button class="ghost" id="logout">Cerrar sesión</button></div>
   <p class="dim" id="iosins" hidden style="margin:0;font-size:13px">En iPhone: abre la app en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p>
  </div>
@@ -529,7 +535,7 @@ function sleepy(){const t=todayN(),ds=dayset();if(!ds.size)return false;for(cons
 
 // ===== ESTADO =====
 const LK='entreno-v2-'+FB.uid;
-let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
+let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],leagues:[],lsel:'',name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('hyrox-log-v1')||'{}');for(const k in old)if(!S.log[k])S.log[k]=old[k]}catch(e){}
 S.hist=S.hist||[];S.rest=S.rest||90;
@@ -541,11 +547,11 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const fmt=(s,o={day:'numeric',month:'long'})=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',o)};
 let db=null,uid=null,ready=false,board={},cur=1,view='hoy',mode='plan';
 const setSync=t=>{$('sync').textContent=t;$('sync').hidden=!/No se pudo|Sin conexión|sin conexión|Falta/.test(t)};
-const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx'];
+const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues'];
 const tm={};
 function wr(id,data){if(!db||!ready)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{db.doc('users/'+uid+'/items/'+id).set(data).catch(()=>setSync('No se pudo guardar en tu cuenta: queda en este dispositivo'))},600)}
 function saveLog(k){S.log[k].t=Date.now();cache();wr(k,{...S.log[k]});pushBoard()}
-function saveMeta(m){S.mt[m]=Date.now();cache();wr('x-'+m,{v:S[m],t:S.mt[m]});if(['name','ch','free','hist','xdays'].includes(m))pushBoard()}
+function saveMeta(m){S.mt[m]=Date.now();cache();wr('x-'+m,{v:S[m],t:S.mt[m]});if(['name','ch','free','hist','xdays','leagues'].includes(m))pushBoard()}
 
 // ===== FECHAS =====
 const DAY=86400000,dayAt=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
@@ -840,8 +846,8 @@ function chOf(kind){const p=kind=='w'?WP():MP(),n=+p.split('-')[1],pool=kind=='w
  return{p,list:[{id:'ses',t:kind=='w'?'Entrena 3 días':'Entrena 12 días',goal:kind=='w'?3:12,u:'días',auto:1},a,b]}}
 function sessionsIn(p){let n=0;for(const at of dayset()){const d=dayOfStr(at);if(p[0]=='W'){const [y,w]=isoWeek(d);if('W'+y+'-'+w==p)n++}else{const q=parts(d);if('M'+q.y+'-'+q.m==p)n++}}return n}
 const myVal=(p,id)=>id=='ses'?sessionsIn(p):(+S.ch[p]?.[id]||0);
-function pushBoard(){if(!db||!ready||!uid)return;const v={};for(const k of['w','m']){const c=chOf(k);v[c.p]={};for(const x of c.list)v[c.p][x.id]=myVal(c.p,x.id)}
- const xp=xpTotal();clearTimeout(tm.board);tm.board=setTimeout(()=>db.doc('board/'+uid).set({name:S.name||'Sin nombre',v,xp,t:Date.now()}).catch(()=>{}),800)}
+function memberData(){const v={};for(const k of['w','m']){const c=chOf(k);v[c.p]={};for(const x of c.list)v[c.p][x.id]=myVal(c.p,x.id)}return{name:(S.name||'Sin nombre').slice(0,40),v,xp:xpTotal(),t:Date.now()}}
+function pushBoard(){if(!db||!ready||!uid)return;clearTimeout(tm.board);tm.board=setTimeout(()=>{const d=memberData();for(const l of S.leagues||[])db.doc('leagues/'+l.c+'/members/'+uid).set(d).catch(()=>{})},800)}
 function chCard(c,x){const mine=myVal(c.p,x.id),pct=Math.min(100,mine/x.goal*100);
  const rows=Object.entries(board).map(([id,d])=>({id,name:id==uid?(S.name||'Tú'):(d.name||'Sin nombre'),v:id==uid?mine:(+d.v?.[c.p]?.[x.id]||0)}));
  if(!board[uid])rows.push({id:uid||'me',name:S.name||'Tú',v:mine});rows.sort((a,b)=>b.v-a.v);
@@ -850,10 +856,46 @@ function chCard(c,x){const mine=myVal(c.p,x.id),pct=Math.min(100,mine/x.goal*100
  (x.auto?'<div class="mut" style="font-size:14px">Se cuenta solo con los días que entrenas.</div>':(openCh==x.id?'<div class="addrow">'+x.st.map(s=>'<button class="ghost small" data-a="'+s+'">+'+s+'</button>').join('')+'<input type="number" inputmode="numeric" aria-label="Otra cantidad" placeholder="Otra"><button class="ghost small" data-a="in">Sumar</button>'+(lastAdd&&lastAdd.id==x.id?'<button class="ghost small" data-a="undo">Deshacer</button>':'')+'</div>':'<div><button class="btn small" data-a="open">+ Sumar</button></div>'))+
  '<details class="rk"><summary>Clasificación · vas '+(rows.findIndex(r=>r.id==uid||r.id=='me')+1)+'º de '+rows.length+'</summary><ol class="rank">'+rows.slice(0,10).map((r,i)=>'<li class="'+(r.id==uid||r.id=='me'?'me':'')+'"><span>'+(i+1)+'</span><span>'+esc(r.name)+'</span><span>'+r.v+'</span></li>').join('')+'</ol></details></article>'}
 let openCh=null;
-function renderRetos(){const w=chOf('w'),m=chOf('m');
+const LGA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const lgCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>LGA[b%32]).join('');
+const curL=()=>(S.leagues||[]).find(l=>l.c==S.lsel)||(S.leagues||[])[0]||null;
+let lgSub=null,lgSubC='';
+function subLeague(){if(!db)return;const l=curL(),c=l?l.c:'';if(c==lgSubC)return;lgSub?.();lgSub=null;lgSubC=c;board={};if(!c||!db)return;
+ lgSub=db.collection('leagues/'+c+'/members').onSnapshot(s=>{board={};for(const x of s.docs)board[x.id]=x.data();if(view=='retos'&&!busy())renderRetos()},()=>{})}
+const lgLink=c=>location.origin+location.pathname+'?liga='+c;
+async function joinLeague(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=6){toast('El código tiene 6 caracteres');return false}
+ if(!db){toast('Sin conexión');return false}
+ if((S.leagues||[]).some(l=>l.c==code)){S.lsel=code;cache();subLeague();renderRetos();toast('Ya estás en esa liga');return true}
+ try{const d=await db.doc('leagues/'+code).get();if(!d.exists){toast('No existe ninguna liga con ese código');return false}
+  await db.doc('leagues/'+code+'/members/'+uid).set(memberData());S.leagues=[...(S.leagues||[]),{c:code,n:d.data().name}];S.lsel=code;saveMeta('leagues');subLeague();renderRetos();toast('Te has unido a «'+d.data().name+'»');return true}
+ catch(e){toast('No se pudo entrar en la liga');return false}}
+async function createLeague(name){name=String(name||'').trim().slice(0,30);if(!name){toast('Ponle un nombre a la liga');return}if(!db){toast('Sin conexión');return}
+ try{let code='';for(let i=0;i<5;i++){const c=lgCode();const d=await db.doc('leagues/'+c).get();if(!d.exists){code=c;break}}if(!code)throw 0;
+  await db.doc('leagues/'+code).set({name,owner:uid,t:Date.now()});await db.doc('leagues/'+code+'/members/'+uid).set(memberData());S.leagues=[...(S.leagues||[]),{c:code,n:name}];S.lsel=code;saveMeta('leagues');subLeague();renderRetos();toast('Liga creada: pasa el código '+code)}
+ catch(e){toast('No se pudo crear la liga')}}
+function leaveLeague(code){S.leagues=(S.leagues||[]).filter(l=>l.c!=code);if(S.lsel==code)S.lsel=S.leagues[0]?.c||'';db?.doc('leagues/'+code+'/members/'+uid).delete().catch(()=>{});saveMeta('leagues');subLeague();renderRetos();toast('Has salido de la liga')}
+function shareLeague(l){const txt='Únete a mi liga «'+l.n+'» en Zarpa con el código '+l.c+': '+lgLink(l.c);
+ if(navigator.share)navigator.share({title:'Zarpa',text:txt}).catch(()=>{});else navigator.clipboard?.writeText(txt).then(()=>toast('Invitación copiada')).catch(()=>toast('Código: '+l.c))}
+let lgForm='';
+function renderLgBox(){const ls=S.leagues||[],l=curL();
+ const forms='<div class="acts">'+(lgForm!='new'?'<button class="ghost small" data-lg="fnew">+ Crear liga</button>':'')+(lgForm!='join'?'<button class="ghost small" data-lg="fjoin">Unirme con código</button>':'')+'</div>'+
+  (lgForm=='new'?'<div class="lgform"><input id="lgname" type="text" maxlength="30" placeholder="Nombre, por ejemplo Los del box"><button class="btn small" data-lg="create">Crear</button></div>':'')+
+  (lgForm=='join'?'<div class="lgform"><input id="lgcode" type="text" maxlength="6" autocapitalize="characters" placeholder="Código de 6 letras" style="text-transform:uppercase;letter-spacing:.1em"><button class="btn small" data-lg="join">Unirme</button></div>':'');
+ if(!l){$('lgbox').innerHTML='<div class="lgnone"><p class="mut" style="margin:0">Aún no estás en ninguna liga. Crea una y pasa el código a tus amigos, o únete con el código que te pasen.</p>'+forms+'</div>';return}
+ $('lgbox').innerHTML='<div class="lgtop">'+(ls.length>1?'<select id="lgsel" aria-label="Liga">'+ls.map(x=>'<option value="'+x.c+'"'+(x.c==l.c?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select>':'<b class="cond" style="font-size:24px;flex:1">'+esc(l.n)+'</b>')+'</div>'+
+  '<div class="ch"><span class="mut" style="font-size:14px">Código para invitar</span><span class="code">'+l.c+'</span></div>'+
+  '<div class="acts" style="margin:6px 0 4px"><button class="btn small" data-lg="share">Invitar amigos</button><button class="ghost small" data-lg="leave">Salir de la liga</button></div>'+forms}
+$('lgbox').addEventListener('click',async e=>{const b=e.target.closest('[data-lg]');if(!b)return;const a=b.dataset.lg,l=curL();
+ if(a=='fnew'||a=='fjoin'){lgForm=a=='fnew'?'new':'join';renderLgBox();$(lgForm=='new'?'lgname':'lgcode')?.focus();return}
+ if(a=='create'){b.disabled=true;await createLeague($('lgname').value);lgForm='';renderRetos();return}
+ if(a=='join'){b.disabled=true;if(await joinLeague($('lgcode').value))lgForm='';renderRetos();return}
+ if(a=='share'&&l){shareLeague(l);return}
+ if(a=='leave'&&l){if(b.dataset.sure)leaveLeague(l.c);else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez'}}});
+$('lgbox').addEventListener('change',e=>{if(e.target.id=='lgsel'){S.lsel=e.target.value;cache();subLeague();renderRetos()}});
+function renderRetos(){const w=chOf('w'),m=chOf('m');subLeague();renderLgBox();
  const rows=Object.entries(board).map(([id,d])=>({id,name:id==uid?(S.name||'Tú'):(d.name||'Sin nombre'),xp:id==uid?xpTotal():(+d.xp||0)}));
  if(!board[uid])rows.push({id:uid||'me',name:S.name||'Tú',xp:xpTotal()});rows.sort((a,b)=>b.xp-a.xp);
- $('league').innerHTML=rows.slice(0,20).map((r,i)=>{const k=rankOf(r.xp);return '<div class="lrow'+(r.id==uid||r.id=='me'?' me':'')+'"><span>'+(i+1)+'</span>'+shield(k.t,k.name)+'<span>'+esc(r.name)+'<small>'+esc(k.name)+'</small></span><span>'+r.xp+'</span></div>'}).join('');
+ $('league').innerHTML=!curL()?'':rows.slice(0,30).map((r,i)=>{const k=rankOf(r.xp);return '<div class="lrow'+(r.id==uid||r.id=='me'?' me':'')+'"><span>'+(i+1)+'</span>'+shield(k.t,k.name)+'<span>'+esc(r.name)+'<small>'+esc(k.name)+'</small></span><span>'+r.xp+'</span></div>'}).join('');
  $('chw').innerHTML=w.list.map(x=>chCard(w,x)).join('');$('chm').innerHTML=m.list.map(x=>chCard(m,x)).join('');growBars($('v-retos'))}
 let lastAdd=null;
 function addCh(id,amt){const ps=[chOf('w'),chOf('m')].filter(c=>c.list.some(x=>x.id==id&&!x.auto)).map(c=>c.p);
@@ -909,9 +951,10 @@ setSync('Guardado en este dispositivo');
    for(const k in S.log)if(!seen.has(k))wr(k,{...S.log[k]});
    for(const m of META)if(!seen.has('x-'+m)&&S.mt[m])wr('x-'+m,{v:S[m],t:S.mt[m]});
    pushBoard();if(!S.name&&FB.username){S.name=FB.username.slice(0,24);saveMeta('name')}if(!S.name)setTimeout(()=>{if(!S.name)toast('Pon tu nombre en Perfil para salir en la liga')},500)}
-  cache();setSync('Sincronizado con tu cuenta · '+FB.username);if(!busy())renderAll();
+  cache();subLeague();setSync('Sincronizado con tu cuenta · '+FB.username);if(!busy())renderAll();
  },()=>{clearTimeout(to);setSync('Sin conexión: guardando en este dispositivo y se sincroniza al volver')});
- db.collection('board').onSnapshot(s=>{board={};for(const x of s.docs)board[x.id]=x.data();if(view=='retos'&&!busy())renderRetos()},()=>{});
+ subLeague();db.doc('board/'+uid).delete?.().catch(()=>{});
+ {const q=new URLSearchParams(location.search).get('liga');if(q){history.replaceState(null,'',location.pathname);const go=()=>{if(ready){joinLeague(q).then(()=>show('retos'))}else setTimeout(go,500)};go()}}
 }catch(e){setSync('Guardado en este dispositivo')}})();
 
 };

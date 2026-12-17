@@ -5,14 +5,29 @@ service cloud.firestore {
     match /users/{uid}/items/{item} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
-    // Liga y retos: todos los que han entrado leen; cada uno escribe solo lo suyo
+    // Tablón antiguo (ya no se usa): cada uno solo puede borrar lo suyo
     match /board/{uid} {
-      allow read: if request.auth != null;
       allow delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-                   && request.resource.data.keys().hasOnly(['name', 'v', 'xp', 't'])
-                   && request.resource.data.name is string
-                   && request.resource.data.name.size() <= 40;
+    }
+    // Ligas privadas: se entra sabiendo el código (no se pueden listar)
+    match /leagues/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.owner == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['name', 'owner', 't'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 30;
+      // Miembros: solo los ven los que están dentro; cada uno escribe solo lo suyo
+      match /members/{uid} {
+        allow read: if request.auth != null
+                    && exists(/databases/$(database)/documents/leagues/$(code)/members/$(request.auth.uid));
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                    && exists(/databases/$(database)/documents/leagues/$(code))
+                    && request.resource.data.keys().hasOnly(['name', 'v', 'xp', 't'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 40;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
     }
   }
 }
