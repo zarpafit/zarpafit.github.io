@@ -280,7 +280,8 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
 .stat b{display:block;font-family:"Barlow Condensed",Impact,sans-serif;font-size:30px;color:var(--ink)}
 </style>
 <section id="v-mov" class="view" hidden>
- <h2 class="ph">Movilidad articular</h2>
+ <div id="secs3"></div>
+ <h2 class="ph" style="margin-top:14px">Movilidad articular</h2>
  <p class="mut" style="margin:0 0 12px">Rutina de unos 10 minutos de pies a cabeza. Hazla antes de entrenar o los días de descanso. Movimientos lentos y sin dolor.</p>
  <div class="pan mvtop"><b id="mvcount">0/0</b><div class="bar"><i id="mvbar" style="width:0"></i></div><button class="ghost small" id="mvreset">Empezar de nuevo</button></div>
  <div id="mvlist"></div>
@@ -314,7 +315,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
 </main>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(8,8,8,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(8px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(8,8,8,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(8px)}
 nav.tabs button{background:none;border:0;min-height:54px;border-radius:12px;font-weight:600;font-size:11px;padding:0;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.tabs svg{width:24px;height:24px}
 nav.tabs button[aria-current=page]{color:var(--ink)}
@@ -325,7 +326,6 @@ nav.tabs button[aria-current=page] svg{color:var(--acc);transform:translateY(-1p
  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
  <button data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
  <button data-v="retos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.5 3.2 4.7M17 6h3c0 3-1.5 4.5-3.2 4.7M12 14v4M8 21h8"/></svg>Retos</button>
- <button data-v="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M20.5 12a8.5 8.5 0 01-14.2 6.3M3.5 12a8.5 8.5 0 0114.2-6.3"/><path d="M18 2.5v3.6h-3.6M6 21.5v-3.6h3.6"/></svg>Movilidad</button>
  <button data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Perfil</button>
 </nav>
 
@@ -618,9 +618,9 @@ function renderTop(){const xp=xpTotal(),r=rankOf(xp),h=new Date().getHours();
  $('rankchip').innerHTML=shield(r.t,r.name,false,sleepy())+'<span>'+esc(r.name)+'</span>'}
 
 // ===== HOY =====
-function secButtons(id){$(id).innerHTML='<label class="secsel"><span>'+(id=='secs'?'Hoy entreno':'Plan de')+'</span><select data-sec aria-label="Disciplina">'+Object.keys(SEC).map(k=>'<option value="'+k+'"'+(k==S.sec?' selected':'')+'>'+SEC[k].n+'</option>').join('')+'</select></label>'}
+function secButtons(id){const m=id=='secs3';$(id).innerHTML='<label class="secsel"><span>'+(id=='secs2'?'Plan de':'Hoy entreno')+'</span><select data-sec aria-label="Disciplina">'+Object.keys(SEC).map(k=>'<option value="'+k+'"'+(k==S.sec&&!m?' selected':'')+'>'+SEC[k].n+'</option>').join('')+'<option value="mov"'+(m?' selected':'')+'>Movilidad</option></select></label>'}
 function setSec(v){if(!SEC[v])return;S.sec=v;cache();const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N;R[view]()}
-for(const id of['secs','secs2'])$(id).addEventListener('change',e=>{if(e.target.matches('[data-sec]'))setSec(e.target.value)});
+for(const id of['secs','secs2','secs3'])$(id).addEventListener('change',e=>{if(!e.target.matches('[data-sec]'))return;const v=e.target.value;if(v=='mov'){show('mov');return}if(view=='mov'){view='hoy';setSec(v);show('hoy')}else setSec(v)});
 function renderPet(){const xp=xpTotal(),r=rankOf(xp),zz=sleepy(),p=r.i<20?(xp-r.lo)/(r.hi-r.lo)*100:100,nx=r.i<20?rankOf(r.hi):null;
  $('pet').innerHTML=shield(r.t,r.name,false,zz)+'<div><span class="lbl">Tu mascota</span><b>'+esc(r.name)+'</b><div class="bar"><i data-w="'+p+'%"></i></div><small>'+(zz?'Está dormida: entrena para despertarla':nx?(nx.t>r.t?'Le faltan '+(r.hi-xp)+' puntos para evolucionar a '+esc(TIERS[nx.t][0]):'Le faltan '+(r.hi-xp)+' puntos para '+esc(nx.name)):'Ha llegado a su última evolución')+'</small></div>';growBars($('pet'))}
 function secTotals(sec){const c=SEC[sec],wb=[];for(let w=1;w<=c.N;w++){let n=0;for(let t=0;t<3;t++)if(S.log[lk(sec,w,t)]?.done)n++;wb.push(n)}return wb}
@@ -947,7 +947,7 @@ const MOV=[
 const MVK='zarpa-mov';function mvGet(){try{const o=JSON.parse(localStorage.getItem(MVK)||'{}');return o.d==today()?o.done||[]:[]}catch(e){return[]}}
 function mvSet(a){try{localStorage.setItem(MVK,JSON.stringify({d:today(),done:a}))}catch(e){}}
 function mvCount(){const a=mvGet(),n=MOV.reduce((x,g)=>x+g[1].length,0);$('mvcount').textContent=a.length+'/'+n;$('mvbar').style.width=(a.length/n*100)+'%'}
-function renderMov(){const a=mvGet();
+function renderMov(){secButtons('secs3');const a=mvGet();
  $('mvlist').innerHTML=MOV.map(([j,l],gi)=>'<article class="pan mv"><h3>'+esc(j)+'</h3>'+l.map(([n,d,h],i)=>{const k=gi+'.'+i,on=a.includes(k);return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-mv="'+k+'"'+(on?' checked':'')+'><span><span class="n">'+esc(n)+'</span> · <span class="d">'+esc(d)+'</span><small>'+esc(h)+'</small></span></label>'}).join('')+'</article>').join('');mvCount()}
 $('mvlist').addEventListener('change',e=>{const k=e.target.dataset.mv;if(k==null)return;let a=mvGet().filter(x=>x!=k);if(e.target.checked)a.push(k);mvSet(a);e.target.closest('label').classList.toggle('on',e.target.checked);mvCount();const n=MOV.reduce((x,g)=>x+g[1].length,0);if(e.target.checked&&a.length==n)toast('¡Movilidad completada!')});
 $('mvreset').onclick=()=>{mvSet([]);renderMov()};
