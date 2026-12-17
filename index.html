@@ -660,7 +660,7 @@ const X={sq:['Sentadilla goblet','pierna'],bsq:['Sentadilla con barra','pierna']
 bp:['Press banca','empuje'],dbp:['Press banca con mancuernas','empuje'],ibp:['Press inclinado con mancuernas','empuje'],ohp:['Press militar con barra','empuje'],dbohp:['Press de hombros con mancuernas','empuje'],pu:['Flexiones','empuje'],ipu:['Flexiones inclinadas','empuje'],dip:['Fondos asistidos','empuje'],lr:['Elevaciones laterales','empuje'],tri:['Extensión de tríceps','empuje'],mlr:['Elevaciones laterales en máquina','empuje'],mcp:['Press de pecho en máquina','empuje'],sibp:['Press inclinado en Smith','empuje'],cfly:['Aperturas en polea alta','empuje'],pdk:['Aperturas en pec deck','empuje'],ezfp:['Press francés de pie con barra EZ','empuje'],
 row:['Remo con mancuerna','tiron'],crow:['Remo en polea','tiron'],lat:['Jalón al pecho','tiron'],rr:['Remo en anillas','tiron'],pull:['Dominadas asistidas','tiron'],fp:['Face pull','tiron'],cu:['Curl de bíceps','tiron'],latp:['Jalón al pecho agarre prono','tiron'],csr:['Remo sentado agarre cerrado','tiron'],trow:['Remo en barra T','tiron'],cpo:['Pullover en polea alta con cuerda','tiron'],rpd:['Aperturas inversas en pec deck','tiron'],ccu:['Curl de bíceps en polea','tiron'],
 pl:['Plancha','core'],spl:['Plancha lateral','core'],db:['Dead bug','core'],bd:['Bird dog','core'],hol:['Hollow hold','core'],cr:['Crunch','core'],tt:['Rodillas al pecho colgado','core'],leg:['Elevaciones de piernas tumbado','core'],
-kbs:['Kettlebell swing','metcon'],wb:['Wall balls','metcon'],bur:['Burpees','metcon'],box:['Saltos al cajón','metcon'],ju:['Saltos a la comba','metcon'],thr:['Thrusters','metcon'],cln:['Power clean (técnica)','metcon'],wod:['WOD','metcon'],
+kbs:['Kettlebell swing','metcon'],wb:['Wall balls','metcon'],bur:['Burpees','metcon'],box:['Saltos al cajón','metcon'],ju:['Saltos a la comba','metcon'],thr:['Thrusters','metcon'],cln:['Power clean (técnica)','metcon'],wod:['WOD','metcon'],pp:['Push press','empuje'],ohs:['Sentadilla overhead','pierna'],hpc:['Hang power clean','metcon'],sdhp:['Peso muerto sumo con tirón alto','metcon'],ww:['Wall walk','core'],du:['Comba: práctica de dobles','metcon'],t2b:['Toes to bar (o rodillas al pecho)','core'],gs:['Sit-ups','core'],dbs:['Snatch con mancuerna','metcon'],dbl:['Zancadas con mancuernas','pierna'],
 run:['Carrera','cardio'],skp:['Skipping (rodillas arriba)','tecnica'],tal:['Talones al glúteo','tecnica'],pog:['Saltos de tobillo','tecnica'],brz:['Braceo de carrera','tecnica'],cad:['Pasos cortos y rápidos','tecnica'],prg:['Progresivos','tecnica'],wr:['Caminar y trotar','cardio'],rowe:['Remo (máquina)','cardio'],ski:['SkiErg','cardio'],bike:['Bici de aire','cardio'],
 sp:['Empuje de trineo','hyrox'],sl:['Arrastre de trineo','hyrox'],fc:['Farmers carry','hyrox'],sbl:['Zancadas con sandbag','hyrox'],bbj:['Burpees con salto largo','hyrox']};
 const GN={pierna:'Pierna',empuje:'Empuje',tiron:'Tirón',core:'Core',metcon:'Metcon',cardio:'Cardio',hyrox:'Hyrox',tecnica:'Técnica de carrera'};
@@ -702,17 +702,56 @@ const SEC={
     {k:'Micro Hyrox',t:'Estaciones 5 a 8',f:'hyrox',items:[['run',R,run],q('rowe'),q('fc'),q('sbl'),q('wb')],note},
     {k:'Mini simulacro',t:st.length+' estaciones',f:'hyrox',items:[['run',st.length,run+' antes de cada estación'],...st.map(q1)],note:v==0?'Corre '+run+' suave y haz la estación. Descansa 1 minuto entre estaciones.':'Corre '+run+' y haz la estación, así '+st.length+' veces seguidas. Apunta el tiempo total.'}]}},
  crossfit:{n:'CrossFit',N:12,dl:[4,8],ph:[[1,4,'Fundamentos'],[5,8,'Construcción'],[9,12,'Intensidad']],
-  s(w,f,dl){const s=n=>Math.max(1,n-(dl?1:0));
-   const A=[[['airsq',s(3),'10'],['fsq',s(3),'5 con barra vacía'],['ohp',s(3),'5 con barra vacía'],['pu',s(3),'5 (rodillas si hace falta)'],['wod',1,dl?'AMRAP 6\': 8 sentadillas, 6 cal remo, 4 flexiones':'AMRAP 8\': 10 sentadillas, 8 cal remo, 6 flexiones']],
-    [['fsq',s(4),'5'],['ohp',s(4),'5'],['wod',1,dl?'AMRAP 8\': 6 thrusters ligeros, 8 step-ups, 150 m remo':'AMRAP 12\': 8 thrusters ligeros, 10 step-ups, 200 m remo']],
-    [['bsq',s(5),'3'],['ohp',s(5),'3'],['wod',1,'21-15-9 por tiempo: thrusters y burpees']]][f];
-   const B=[[['rdl',s(3),'8'],['rr',s(3),'8'],['kbs',s(3),'10'],['wod',1,'EMOM 10\': 10 KB swings / 8 step-ups']],
-    [['dl',s(4),'5'],['pull',s(4),'5'],['kbs',s(3),'15'],['wod',1,(dl?'3':'5')+' rondas: 10 KB swings, 10 remo en anillas, 200 m carrera']],
-    [['dl',s(5),'3'],['cln',s(5),'3'],['wod',1,'EMOM 12\': 3 power cleans + 6 burpees']]][f];
-   const C=[[['hol',s(3),'20"'],['tt',s(3),'6'],['ju',s(3),'30"'],['wod',1,'3 rondas: 250 m remo, 12 wall balls, 6 burpees']],
-    [['hol',s(3),'30"'],['tt',s(3),'8'],['box',s(3),'8'],['wod',1,'AMRAP '+(dl?'10':'15')+'\': 10 wall balls, 10 cal bici, 5 burpees']],
-    [['tt',s(4),'10'],['ju',s(4),'50 saltos'],['wod',1,'Por tiempo: 1.000 m remo, 50 wall balls, 30 burpees, 1.000 m remo']]][f];
-   return[{k:'Fuerza + WOD',t:'Sentadilla y empuje',f:'metcon',items:A},{k:'Fuerza + WOD',t:'Bisagra y tirón',f:'metcon',items:B},{k:'Metcon',t:'Gimnásticos y metcon',f:'metcon',items:C}]}},
+  s(w,f,dl){const i=w-1,O='8-4-2 subiendo peso (ola, 3 rondas)';
+   const SA=[[['airsq',3,'10'],['ohp',3,'8 con barra vacía']],[['sq',3,'10'],['pp',3,'6 con barra vacía']],[['fsq',3,'8'],['ohp',3,'8']],[['airsq',2,'12'],['pu',2,'8']],
+    [['fsq',4,'6'],['pp',4,'6']],[['bsq',4,'6'],['ohp',4,'5']],[['ohs',4,'5 con palo o barra vacía'],['pp',4,'5']],[['sq',3,'8'],['ohp',3,'6 ligero']],
+    [['bsq',3,O],['pp',4,'4']],[['fsq',3,O],['ohp',5,'3']],[['bsq',5,'3'],['pp',5,'3']],[['fsq',5,'3'],['thr',4,'5']]];
+   const SB=[[['rdl',3,'10'],['rr',3,'8']],[['kbs',3,'12 (técnica)'],['rr',3,'10']],[['dl',3,'6'],['pull',3,'5']],[['rdl',2,'10'],['rr',2,'8']],
+    [['dl',4,'5'],['pull',4,'5']],[['hpc',5,'3 (técnica)'],['rr',4,'8']],[['sdhp',4,'8'],['pull',4,'6']],[['dl',3,'5 ligero'],['rr',3,'8']],
+    [['dl',3,O],['pull',5,'4']],[['cln',6,'2']],[['dl',5,'3'],['pull',5,'3']],[['cln',6,'2 cargadas + 1 sentadilla frontal']]];
+   const SC=[[['hol',3,'20"'],['tt',3,'6']],[['ww',3,'2'],['hol',3,'20"']],[['t2b',3,'6'],['ju',3,'30"']],[['hol',2,'20"'],['pl',2,'30"']],
+    [['ww',3,'3'],['du',5,'30"']],[['t2b',4,'8'],['gs',3,'15']],[['ww',4,'3'],['du',5,'30"']],[['hol',2,'20"'],['ju',3,'30"']],
+    [['t2b',4,'10'],['du',6,'30"']],[['ww',4,'4'],['gs',3,'20']],[['t2b',5,'8'],['du',6,'40"']],[['ww',3,'5'],['hol',3,'30"']]];
+   const WA=['AMRAP 8\': 10 sentadillas sin peso, 8 cal de remo, 6 flexiones (de rodillas si hace falta)',
+    '30" de trabajo y 30" de descanso, 3 vueltas a: sentadilla goblet, cal de remo, flexiones inclinadas y comba',
+    'Cada 3\' durante 4 rondas: 8 thrusters con barra vacía, 10 step-ups al cajón y 8 cal de remo. Descansa lo que sobre',
+    'AMRAP 6\' suave: 8 sentadillas, 6 flexiones y 4 burpees',
+    '30" de trabajo y 30" de descanso, 3 vueltas a 4 estaciones: wall balls, cal de remo, burpees y comba',
+    '4 rondas de 2\' de trabajo y 1\' de descanso: 8 sentadillas frontales ligeras, 8 flexiones y cal de bici hasta que acabe el tiempo',
+    'AMRAP 12\': 5 burpees, 10 snatches alternos con mancuerna y zancadas con la mancuerna arriba (4 en la primera ronda y 2 más en cada ronda)',
+    '3 rondas suaves: 10 sentadillas goblet, 8 push press con barra vacía y 200 m de remo',
+    '4 rondas restando 2 repeticiones cada vez: wall balls 14-12-10-8, cal de remo 12-10-8-6 y burpees 10-8-6-4',
+    'AMRAP 15\': 6 dominadas asistidas, 8 thrusters ligeros y 14 cal de remo',
+    '6 bloques de 3\' de trabajo y 1\'30" de descanso, alternando: (A) 15 cal de bici, 12 saltos al cajón y wall balls hasta el final; (B) 12 cal de remo, 10 KB swings y burpees hasta el final',
+    'Por tiempo, 21-15-9 (límite 12\'): thrusters ligeros y burpees'];
+   const WB=['EMOM 10\': minutos impares 10 KB swings ligeros, minutos pares 8 step-ups',
+    '4 rondas sin prisa: 8 peso muerto con kettlebell, 8 remos en anillas y 200 m caminando rápido o trotando',
+    'AMRAP 10\': 5 dominadas asistidas, 10 KB swings y 15 saltos de comba',
+    'EMOM 8\' suave: minutos impares 8 KB swings ligeros, minutos pares 30" de comba',
+    'Escalera 15-12-9: peso muerto ligero, remo en anillas y step-ups al cajón',
+    'Cada 2\'30" durante 5 rondas: 6 hang power cleans ligeros y 6 burpees',
+    'EMOM 14\': minutos impares 10 peso muerto sumo con tirón alto, minutos pares 12 cal de remo',
+    'EMOM 10\' suave: 6 peso muerto ligero y 6 remos en anillas',
+    'Cada 3\' durante 4 rondas: 10 burpees y un complejo con barra ligera (5 peso muerto, 4 cargadas, 3 sentadillas frontales, 2 push press y 1 thruster)',
+    'Por tiempo (límite 15\'): 30 peso muerto, 30 burpees laterales sobre la barra y 30 toes to bar o rodillas al pecho',
+    'Cada 3\' durante 4 rondas: 12 sit-ups, 10 zancadas con mancuernas y 3 power snatches ligeros',
+    'AMRAP 8\': 3 peso muerto, 3 sentadillas overhead con barra ligera y 2 burpees con salto'];
+   const WC=['3 rondas sin prisa: 250 m de remo, 10 wall balls ligeros y 5 burpees',
+    'Escalera 12-9-6: wall balls, sit-ups y cal de bici',
+    'Por tiempo (límite 12\'): 40 cal de bici o remo, 30 wall balls, 20 sit-ups y 10 burpees',
+    '2 rondas tranquilas: 300 m de remo, 10 wall balls y 10 sit-ups',
+    'AMRAP 12\': 6 dominadas asistidas, 8 thrusters ligeros y 12 cal de remo',
+    'Por tiempo (límite 15\'): 3 rondas de 400 m corriendo (o 500 m de remo), 15 KB swings y 10 toes to bar o rodillas al pecho',
+    '30" de trabajo y 30" de descanso, 4 vueltas a: burpees, snatch alterno con mancuerna, comba y wall walk (o plancha)',
+    'AMRAP 8\' suave: 10 cal de bici, 10 sit-ups y 5 saltos al cajón',
+    'EMOM 20\' rotando: remo, bici, SkiErg y 200 m corriendo. Calorías que puedas repetir todas las rondas',
+    '3 rondas por tiempo (límite 14\'): 60 saltos de comba, 15 dominadas asistidas y 15 flexiones',
+    'AMRAP 12\': 8 thrusters, 8 step-overs al cajón con mancuernas y 10 cal de SkiErg',
+    'Prueba final por tiempo (límite 20\'): 1.000 m de remo, 50 wall balls, 30 burpees y 1.000 m de remo'];
+   const TA=['Sentadilla y empuje','Sentadilla y push press','Frontal y empuje','Descarga: sentadilla y flexiones','Frontal y push press','Sentadilla trasera y press','Overhead squat y push press','Descarga: goblet y press','Ola de sentadilla','Ola de frontal','Sentadilla pesada','Frontal y thrusters'];
+   const TB=['Bisagra y tirón','Kettlebell y anillas','Peso muerto y dominadas','Descarga: bisagra','Peso muerto y dominadas','Técnica de cargada','Tirón alto y dominadas','Descarga: peso muerto','Ola de peso muerto','Cargadas','Peso muerto pesado','Complejo de cargada'];
+   const TC=['Core y motor','Wall walk y motor','Toes to bar y comba','Descarga: core','Wall walk y comba','Toes to bar y sit-ups','Wall walk y comba','Descarga: core y comba','Toes to bar y dobles','Wall walk y sit-ups','Toes to bar y dobles','Prueba final'];
+   return[{k:'Fuerza + WOD',t:TA[i],f:'metcon',items:[...SA[i],['wod',1,WA[i]]]},{k:'Fuerza + WOD',t:TB[i],f:'metcon',items:[...SB[i],['wod',1,WB[i]]]},{k:'Gimnásticos + WOD',t:TC[i],f:'metcon',items:[...SC[i],['wod',1,WC[i]]]}]}},
  run:{n:'Running',N:12,dl:[4,8],ph:[[1,4,'Caminar y trotar'],[5,8,'Correr más tiempo'],[9,12,'Correr seguido']],
   s(w,f,dl){const a=Math.min(24,2*w-1-(dl?2:0)),b=Math.min(24,2*w-(dl?2:0)),d=['20 m','30 m','40 m'][f],n=dl?1:2,c=a>=9?'run':'wr';
    const drills=[['skp',n,d],['tal',n,d],['pog',n,'15 saltos'],['brz',n,'20" de pie']];
@@ -734,11 +773,11 @@ const plan=(sec,w)=>{const c=SEC[sec],f=phOf(sec,w);return c.s(w,f,c.dl.includes
 
 // ===== MÚSCULOS =====
 const MUS=['Pecho','Espalda','Hombros','Brazos','Core','Cuádriceps','Glúteo y femoral','Cardio'];
-const MU={skp:[7,5],tal:[7,6],pog:[7],brz:[7],cad:[7],prg:[7],ssq:[5,6],lp45:[5,6],mht:[6],sbss:[5,6],abd:[6],addu:[5],srdl:[6],slc:[6],gk:[6],lext:[5],mlr:[2],mcp:[0,3],sibp:[0,2],cfly:[0],pdk:[0],ezfp:[3],latp:[1,3],csr:[1],trow:[1,3],cpo:[1],rpd:[2,1],ccu:[3],leg:[4],sq:[5,6],bsq:[5,6],fsq:[5],airsq:[5],lp:[5],lun:[5,6],slun:[5,6],bss:[5,6],stp:[5,6],rdl:[6],dl:[6,1],ht:[6],gb:[6],kbs:[6],
+const MU={pp:[2,3],ohs:[5,2],hpc:[6,1],sdhp:[6,1],ww:[2,4],du:[7],t2b:[4],gs:[4],dbs:[2,6],dbl:[5,6],skp:[7,5],tal:[7,6],pog:[7],brz:[7],cad:[7],prg:[7],ssq:[5,6],lp45:[5,6],mht:[6],sbss:[5,6],abd:[6],addu:[5],srdl:[6],slc:[6],gk:[6],lext:[5],mlr:[2],mcp:[0,3],sibp:[0,2],cfly:[0],pdk:[0],ezfp:[3],latp:[1,3],csr:[1],trow:[1,3],cpo:[1],rpd:[2,1],ccu:[3],leg:[4],sq:[5,6],bsq:[5,6],fsq:[5],airsq:[5],lp:[5],lun:[5,6],slun:[5,6],bss:[5,6],stp:[5,6],rdl:[6],dl:[6,1],ht:[6],gb:[6],kbs:[6],
  bp:[0,3],dbp:[0,3],ibp:[0,2],pu:[0,3],ipu:[0],dip:[0,3],ohp:[2,3],dbohp:[2],lr:[2],tri:[3],cu:[3],row:[1,3],crow:[1],lat:[1,3],rr:[1],pull:[1,3],fp:[1,2],
  pl:[4],spl:[4],db:[4],hol:[4],cr:[4],tt:[4],wb:[5,2],thr:[5,2],cln:[6,1],bur:[7],bbj:[7,5],box:[7],ju:[7],wod:[7],run:[7],wr:[7],rowe:[7,1],ski:[7,1],bike:[7],sp:[5],sl:[6,1],fc:[3,4],sbl:[5,6]};
 const ISO=new Set(['pl','spl','hol']),isIso=id=>ISO.has(id);
-const WEIGHTED=new Set(['ssq','lp45','mht','sbss','abd','addu','srdl','slc','gk','lext','mlr','mcp','sibp','cfly','pdk','ezfp','latp','csr','trow','cpo','rpd','ccu','sq','bsq','fsq','lp','lun','slun','bss','stp','rdl','dl','ht','bp','dbp','ibp','ohp','dbohp','lr','tri','cu','row','crow','lat','fp','kbs','wb','thr','cln','sp','sl','fc','sbl','dip','pull']);
+const WEIGHTED=new Set(['pp','ohs','hpc','sdhp','dbs','dbl','ssq','lp45','mht','sbss','abd','addu','srdl','slc','gk','lext','mlr','mcp','sibp','cfly','pdk','ezfp','latp','csr','trow','cpo','rpd','ccu','sq','bsq','fsq','lp','lun','slun','bss','stp','rdl','dl','ht','bp','dbp','ibp','ohp','dbohp','lr','tri','cu','row','crow','lat','fp','kbs','wb','thr','cln','sp','sl','fc','sbl','dip','pull']);
 const RESTX={metcon:60,cardio:45,core:45,hyrox:60,tecnica:45};
 
 // ===== RANGOS =====
@@ -1388,7 +1427,7 @@ function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(d
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título (HYROX ▾) para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Hyrox renovado: sesiones cortas tipo micro Hyrox, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']}];
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título (HYROX ▾) para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Hyrox renovado: sesiones cortas tipo micro Hyrox, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['CrossFit renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']}];
 
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
