@@ -36,6 +36,23 @@ button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 textarea,input[type=text],input[type=number],select{width:100%;font-size:16px;background:#161616;border:1px solid var(--line);border-radius:10px;padding:10px}
 </style></head><body class="locked">
+<style>
+#claw{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 45%,#2a0a0e 0,#0a0a0a 65%);display:grid;place-items:center;overflow:hidden;animation:clawout .45s ease-in 1.35s forwards}
+#claw svg.cl{position:absolute;inset:0;width:100%;height:100%}
+#claw .cl path{fill:none;stroke:#e11d2e;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 10px rgba(225,29,46,.8));animation:clawcut .22s cubic-bezier(.6,0,.2,1) forwards}
+#claw .cl path:nth-child(2){animation-delay:.06s}#claw .cl path:nth-child(3){animation-delay:.12s}
+#claw .cl{animation:clawshake .3s .3s both}
+#claw .lg{position:relative;text-align:center;opacity:0;animation:clawlogo .5s .55s cubic-bezier(.2,1.4,.4,1) forwards}
+#claw .lg img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 40px rgba(225,29,46,.45)}
+#claw .lg b{display:block;margin-top:14px;font-family:"Barlow Condensed",Impact,sans-serif;font-size:42px;font-weight:800;letter-spacing:.14em;color:#f2f2f2}
+@keyframes clawcut{to{stroke-dashoffset:0}}
+@keyframes clawshake{0%,100%{transform:none}20%{transform:translate(-6px,4px)}40%{transform:translate(5px,-5px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+@keyframes clawlogo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes clawout{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#claw .cl{animation:none}}
+</style>
+<div id="claw" aria-hidden="true"><svg class="cl" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice"><path pathLength="1" d="M62 14Q46 92 16 186" stroke-width="5"/><path pathLength="1" d="M76 20Q60 100 32 192" stroke-width="6"/><path pathLength="1" d="M90 28Q76 108 50 196" stroke-width="4.5"/></svg><div class="lg"><img src="icons/icon-192.png" alt=""><b>ZARPA</b></div></div>
+<script>(function(){var c=document.getElementById('claw');function go(){if(c&&c.parentNode)c.parentNode.removeChild(c)}c.addEventListener('click',go);c.addEventListener('animationend',function(e){if(e.animationName=='clawout')go()});setTimeout(go,2200)})();</script>
 
 <style>
 body.locked{overflow:hidden}
