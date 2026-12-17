@@ -434,7 +434,7 @@ run:['Carrera','cardio'],wr:['Caminar y trotar','cardio'],rowe:['Remo (máquina)
 sp:['Empuje de trineo','hyrox'],sl:['Arrastre de trineo','hyrox'],fc:['Farmers carry','hyrox'],sbl:['Zancadas con sandbag','hyrox'],bbj:['Burpees con salto largo','hyrox']};
 const GN={pierna:'Pierna',empuje:'Empuje',tiron:'Tirón',core:'Core',metcon:'Metcon',cardio:'Cardio',hyrox:'Hyrox'};
 const exName=id=>X[id]?.[0]||id;
-function syncCx(){for(const k of['edits','routines','xdays']){const j=JSON.stringify(S[k]||null);if(j.includes('["db",')||j.includes('"id":"db"'))S[k]=JSON.parse(j.replace(/\["db",/g,'["bd",').replace(/"id":"db"/g,'"id":"bd"'))}for(const c of S.cx||[]){X[c.id]=[c.n,c.g];if(c.w)WEIGHTED.add(c.id)}}
+function syncCx(){for(const k of['edits','routines','xdays']){const j=JSON.stringify(S[k]||null);if(/\["(db|bd)",|"id":"(db|bd)"/.test(j))S[k]=JSON.parse(j.replace(/\["(db|bd)",/g,'["cr",').replace(/"id":"(db|bd)"/g,'"id":"cr"'))}for(const c of S.cx||[]){X[c.id]=[c.n,c.g];if(c.w)WEIGHTED.add(c.id)}}
 
 // ===== CALENTAMIENTOS =====
 const W={
@@ -453,9 +453,9 @@ function warm(items,f){f=f||focusOf(items);const l=[...W[f]];const first=items.f
 const ORD=[[0,1,2],[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0]];
 const RUN=['','6 × (1\' trote + 2\' andar)','6 × (1\'30" trote + 1\'30" andar)','5 × (2\' trote + 1\'30" andar)','6 × (1\'30" trote + 1\'30" andar)','4 × (3\' trote + 1\' andar)','3 × (5\' trote + 1\' andar)','2 × (8\' trote + 2\' andar)','3 × (4\' trote + 1\' andar)','15\' de trote seguido','20\' de trote seguido','25\' suaves','20\' suaves','30\' suaves','30\' suaves + 4 × 20" más rápido','30\' suaves + 4 × 20" más rápido','20\' suaves','35-45\' suaves','4 × 1 km cómodo, 2\' andando','40\' suaves','25\' suaves','5 × 1 km cómodo, 2\' andando','45\' suaves','5 × 1 km cómodo, 2\' andando','30\' suaves'];
 const SIM={17:'Media Hyrox: 4 × (1 km + estaciones 1-4 a mitad)',18:'Media Hyrox: 4 × (1 km + estaciones 5-8 a mitad)',19:'6 × (1 km + estación a mitad)',20:'3 × (500 m + estación suave)',21:'8 × (1 km + estación a mitad)',22:'8 × (1 km + estación a mitad)',23:'Estaciones completas en 2 bloques de 4',24:'Hyrox completo a ritmo cómodo'};
-const HXEX=[[['core',[['pl',3,'20"'],['bd',3,'8 por lado'],['gb',3,'10']]],['remo',[['rowe',1,'6\' suave'],['fc',3,'20 m'],['spl',2,'15" por lado']]],['brazos',[['ipu',2,'6'],['crow',2,'10']]],['SkiErg',[['ski',3,'1\' suave'],['wb',2,'6']]]],
- [['core',[['pl',3,'30"'],['bd',3,'10 por lado'],['hol',3,'15"']]],['remo',[['rowe',2,'300 m'],['fc',3,'30 m']]],['brazos',[['pu',3,'6-8'],['crow',3,'10'],['fp',2,'12']]],['SkiErg',[['ski',3,'250 m'],['wb',2,'10']]]],
- [['burpees',[['bbj',3,'6'],['pl',3,'30"']]],['zancadas',[['sbl',2,'12 pasos'],['gb',2,'8 por pierna']]],['SkiErg',[['ski',3,'300 m'],['bd',3,'10 por lado']]],['wall balls',[['wb',3,'12'],['fc',2,'40 m']]]],
+const HXEX=[[['core',[['pl',3,'20"'],['cr',3,'12'],['gb',3,'10']]],['remo',[['rowe',1,'6\' suave'],['fc',3,'20 m'],['spl',2,'15" por lado']]],['brazos',[['ipu',2,'6'],['crow',2,'10']]],['SkiErg',[['ski',3,'1\' suave'],['wb',2,'6']]]],
+ [['core',[['pl',3,'30"'],['cr',3,'15'],['hol',3,'15"']]],['remo',[['rowe',2,'300 m'],['fc',3,'30 m']]],['brazos',[['pu',3,'6-8'],['crow',3,'10'],['fp',2,'12']]],['SkiErg',[['ski',3,'250 m'],['wb',2,'10']]]],
+ [['burpees',[['bbj',3,'6'],['pl',3,'30"']]],['zancadas',[['sbl',2,'12 pasos'],['gb',2,'8 por pierna']]],['SkiErg',[['ski',3,'300 m'],['cr',3,'15']]],['wall balls',[['wb',3,'12'],['fc',2,'40 m']]]],
  [['wall balls',[['wb',2,'20'],['pl',3,'40"']]],['remo',[['rowe',3,'300 m a ritmo de carrera'],['fc',2,'50 m']]],['burpees',[['bbj',3,'8'],['hol',3,'20"']]],['zancadas',[['sbl',2,'20 pasos'],['ski',2,'250 m']]]]];
 const SEC={
  hyrox:{n:'Hyrox',N:24,dl:[4,8,12,16,20],ph:[[1,4,'Fase 0 · Arrancar el hábito'],[5,10,'Fase 1 · Construir la base'],[11,16,'Fase 2 · Combinar'],[17,24,'Fase 3 · Específico']],
