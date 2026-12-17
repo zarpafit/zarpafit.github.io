@@ -55,14 +55,16 @@ body.locked{overflow:hidden}
   <h2 id="g-title">Entra en tu cuenta</h2>
   <form id="g-form" hidden novalidate>
    <label class="lbl" for="g-user">Usuario</label>
-   <input id="g-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="por ejemplo, marcos">
+   <input id="g-user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="por ejemplo, marcos">
    <label class="lbl" for="g-pw">Contraseña</label>
-   <input id="g-pw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+   <input id="g-pw" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
    <div id="g-pw2w" hidden><label class="lbl" for="g-pw2">Repite la contraseña</label><input id="g-pw2" type="password" autocomplete="new-password"></div>
+   <label class="chkl" style="margin:0"><input type="checkbox" id="g-rem" checked> Recordar usuario y contraseña en este móvil</label>
    <button class="btn" id="g-go" type="submit">Entrar</button>
   </form>
   <p id="g-msg" role="status">Cargando…</p>
   <button id="g-sw" type="button">¿Primera vez? Crea tu cuenta</button>
+  <p id="g-diag" class="dim" style="font-size:11px;margin:0"></p>
  </div>
 </div>
 
