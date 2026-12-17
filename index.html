@@ -483,6 +483,7 @@ const MUS=['Pecho','Espalda','Hombros','Brazos','Core','Cuádriceps','Glúteo y 
 const MU={sq:[5,6],bsq:[5,6],fsq:[5],airsq:[5],lp:[5],lun:[5,6],slun:[5,6],bss:[5,6],stp:[5,6],rdl:[6],dl:[6,1],ht:[6],gb:[6],kbs:[6],
  bp:[0,3],dbp:[0,3],ibp:[0,2],pu:[0,3],ipu:[0],dip:[0,3],ohp:[2,3],dbohp:[2],lr:[2],tri:[3],cu:[3],row:[1,3],crow:[1],lat:[1,3],rr:[1],pull:[1,3],fp:[1,2],
  pl:[4],spl:[4],db:[4],hol:[4],cr:[4],tt:[4],wb:[5,2],thr:[5,2],cln:[6,1],bur:[7],bbj:[7,5],box:[7],ju:[7],wod:[7],run:[7],wr:[7],rowe:[7,1],ski:[7,1],bike:[7],sp:[5],sl:[6,1],fc:[3,4],sbl:[5,6]};
+const ISO=new Set(['pl','spl','hol']),isIso=id=>ISO.has(id);
 const WEIGHTED=new Set(['sq','bsq','fsq','lp','lun','slun','bss','stp','rdl','dl','ht','bp','dbp','ibp','ohp','dbohp','lr','tri','cu','row','crow','lat','fp','kbs','wb','thr','cln','sp','sl','fc','sbl','dip','pull']);
 const RESTX={metcon:60,cardio:45,core:45,hyrox:60};
 
@@ -744,7 +745,7 @@ $('sheet').addEventListener('click',e=>{
 let restT=null,clockT=null;
 const isCd=id=>X[id]?.[1]=='cardio';
 function exEntry([id,s,r]){const n=nSets(s),wt=WEIGHTED.has(id)||isCd(id),prev=lastOf(id),rep=parseInt(String(r))||'';
-  return{id,target:id=='wod'||s==1?r:s+' × '+r,wt,sets:Array.from({length:id=='wod'?1:n},(_,i)=>[wt?(prev?.[Math.min(i,prev.length-1)]?.[0]??''):'',wt||/^\d+$/.test(String(r))?(prev?.[Math.min(i,prev.length-1)]?.[1]??rep):'',false])}}
+  return{id,target:id=='wod'||s==1?r:s+' × '+r,wt,sets:Array.from({length:id=='wod'?1:n},(_,i)=>[wt?(prev?.[Math.min(i,prev.length-1)]?.[0]??''):'',wt||isIso(id)||/^\d+$/.test(String(r))?(prev?.[Math.min(i,prev.length-1)]?.[1]??rep):'',false])}}
 function woAddEx(id,n,r){const a=S.active;if(!a)return;a.ex.push(exEntry([id,Math.max(1,Math.min(10,n)),r]));cache();$('sheet').hidden=true;openWorkout();const el=$('wo').querySelector('.exc[data-e="'+(a.ex.length-1)+'"]');el?.scrollIntoView({behavior:'smooth',block:'center'});toast('Ejercicio añadido')}
 function woAddSheet(){$('sh').innerHTML='<h3>Añadir ejercicio</h3><label class="lbl" for="wasel">Ejercicio</label><select id="wasel">'+opts('')+'</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div><label class="lbl" for="wan">Series</label><input id="wan" type="number" min="1" max="10" value="3"></div><div><label class="lbl" for="war">Reps / tiempo</label><input id="war" type="text" value="10"></div></div><div class="acts" style="margin-top:12px"><button class="btn" id="waok">Añadir</button><button class="ghost" id="wanew">+ Crear ejercicio nuevo</button><button class="ghost" id="wax">Cancelar</button></div><div id="wanewbox"></div>';$('sheet').hidden=false}
 function buildWorkout(name,items,ref,sec,f){
@@ -761,10 +762,10 @@ function openWorkout(){const a=S.active;if(!a)return;
  '<div class="woin"><details class="warm exc"><summary>Calentamiento · '+(a.wdone.length>=a.warm.length?'✓ hecho':a.wdone.length+'/'+a.warm.length)+'</summary><div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">'+
   a.warm.map((w,i)=>'<label class="chkl" style="margin:0"><input type="checkbox" data-wu="'+i+'"'+(a.wdone.includes(i)?' checked':'')+'> '+esc(w)+'</label>').join('')+'<button class="ghost small" id="wuall" style="margin-top:6px">Marcar todo hecho</button></div></details>'+
  a.ex.map((e,ei)=>{const prev=lastOf(e.id);return '<article class="exc pan" data-e="'+ei+'"><div class="hrow3"><div><h3>'+esc(exName(e.id))+'</h3><div class="tgt">Objetivo: '+esc(e.target)+'</div></div><button class="more" aria-label="Más opciones">⋯</button></div>'+
-  '<div class="sets"><span class="hd">Serie</span><span class="hd">'+(isCd(e.id)?'Km':e.wt?'Kg':'—')+'</span><span class="hd">'+(e.id=='wod'?'Resultado':isCd(e.id)?'Minutos':'Reps')+'</span><span class="hd"></span>'+
+  '<div class="sets"><span class="hd">Serie</span><span class="hd">'+(isCd(e.id)?'Km':e.wt?'Kg':'—')+'</span><span class="hd">'+(e.id=='wod'?'Resultado':isCd(e.id)?'Minutos':isIso(e.id)?'Segundos':'Reps')+'</span><span class="hd"></span>'+
   e.sets.map((s,si)=>'<div class="row'+(s[2]?' on':'')+'" data-s="'+si+'"><span class="n">'+(si+1)+'</span>'+(e.wt?'<input type="number" inputmode="decimal" step="0.5" aria-label="Kilos serie '+(si+1)+'" value="'+esc(s[0])+'" data-f="0">':'<span class="dim" style="text-align:center">—</span>')+
-  '<input type="'+(e.id=='wod'?'text':'text')+'" inputmode="'+(e.id=='wod'?'text':'numeric')+'" aria-label="Repeticiones serie '+(si+1)+'" value="'+esc(s[1])+'" data-f="1" placeholder="'+esc(e.id=='wod'?'tiempo o rondas':'')+'"><button class="ok'+(s[2]?' on':'')+'" aria-label="'+(s[2]?'Serie hecha':'Marcar serie '+(si+1))+'">'+ICK+'</button></div>').join('')+'</div>'+
-  (prev&&e.wt?'<div class="prev">Última vez: '+prev.map(p=>isCd(e.id)?(p[0]||0)+' km · '+(p[1]||0)+' min':(p[0]||0)+' kg × '+(p[1]||0)).join(' · ')+'</div>':'')+
+  '<input type="'+(e.id=='wod'?'text':'text')+'" inputmode="'+(e.id=='wod'?'text':'numeric')+'" aria-label="'+(isIso(e.id)?'Segundos':'Repeticiones')+' serie '+(si+1)+'" value="'+esc(s[1])+'" data-f="1" placeholder="'+esc(e.id=='wod'?'tiempo o rondas':'')+'"><button class="ok'+(s[2]?' on':'')+'" aria-label="'+(s[2]?'Serie hecha':'Marcar serie '+(si+1))+'">'+ICK+'</button></div>').join('')+'</div>'+
+  (prev&&(e.wt||isIso(e.id))?'<div class="prev">Última vez: '+prev.map(p=>isIso(e.id)?(p[1]||0)+' s':isCd(e.id)?(p[0]||0)+' km · '+(p[1]||0)+' min':(p[0]||0)+' kg × '+(p[1]||0)).join(' · ')+'</div>':'')+
   '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>')+'</div><div class="exmenu" hidden>'+(e.sets.length>1?'<button class="ghost small delset">− Quitar una serie</button>':'')+'<button class="ghost small delex">Quitar ejercicio</button></div></article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button></div>'+
  '<div id="restbox"></div><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div>';
  woTick();clearInterval(clockT);clockT=setInterval(woTick,1000);
@@ -835,7 +836,7 @@ function renderProg(){
  const b=bests(),ids=Object.keys(b).sort((x,y)=>b[y].e1-b[x].e1);
  $('prs').innerHTML=ids.length?ids.slice(0,12).map(id=>'<li><span>'+esc(exName(id))+'</span><b>'+b[id].kg+' kg × '+b[id].reps+'</b><small>1RM estimado '+Math.round(b[id].e1)+' kg · '+esc(fmt(b[id].at))+'</small></li>').join(''):'<li class="mut">Cuando hagas un entreno con el botón Empezar y apuntes los kilos, aquí saldrán tus récords.</li>';
  $('hist').innerHTML=S.hist.length?S.hist.slice(-15).reverse().map(h=>'<li><details><summary><span><b>'+esc(h.name)+'</b><br><span class="d">'+esc(fmt(h.at))+' · '+h.dur+' min · +'+h.xp+' puntos</span></span><span class="mut">'+((n=>n+(n==1?' serie':' series'))(h.ex.reduce((a,e)=>a+e.sets.filter(s=>s[2]).length,0)))+'</span></summary><ul>'+
-  h.ex.map(e=>'<li>'+esc(exName(e.id))+': '+e.sets.filter(s=>s[2]).map(s=>(s[0]?s[0]+' kg × ':'')+esc(s[1])).join(', ')+'</li>').join('')+'</ul></details></li>').join(''):'<li class="mut">Aún no hay entrenos registrados con el modo entreno.</li>';
+  h.ex.map(e=>'<li>'+esc(exName(e.id))+': '+e.sets.filter(s=>s[2]).map(s=>(s[0]?s[0]+' kg × ':'')+esc(s[1])+(isIso(e.id)?' s':'')).join(', ')+'</li>').join('')+'</ul></details></li>').join(''):'<li class="mut">Aún no hay entrenos registrados con el modo entreno.</li>';
  growBars($('v-prog'));
 }
 
