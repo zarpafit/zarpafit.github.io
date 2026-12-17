@@ -78,7 +78,7 @@ body.locked{overflow:hidden}
 #sync{font-size:12px;color:var(--dim);margin:2px 2px 0;text-shadow:0 1px 4px #000}
 </style>
 <header class="wrap top">
- <div class="hi"><h1 id="hello">Hola</h1><div class="date" id="today"></div></div>
+ <div class="hi"><h1 id="hello" style="font-size:clamp(24px,6.4vw,36px);line-height:1.1">Hola</h1><div class="date" id="today"></div></div>
  <button class="badge" id="rankchip" aria-label="Tu evolución"></button>
 </header>
 <div class="wrap"><p id="sync" hidden></p></div>
@@ -612,9 +612,10 @@ function countUp(el,to){const from=+el.dataset.v||0;el.dataset.v=to;if(matchMedi
 const growBars=root=>requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('[data-w]').forEach(i=>{i.style[i.dataset.dim||'width']=i.dataset.w})));
 
 // ===== CABECERA =====
+const FRASES=['Hoy no hace falta ser el mejor, solo mejor que ayer.','Lo difícil de entrenar es empezar. Lo demás va solo.','Cada serie cuenta, aunque nadie la vea.','No pares cuando estés cansado. Para cuando hayas terminado.','El cuerpo consigue lo que la cabeza se cree.','Un día más es un día menos para tu objetivo.','La constancia gana a la motivación.','Suda hoy, presume mañana.','Pequeños pasos, grandes cambios.','Si te cuesta, es que estás creciendo.','Hoy toca, aunque no apetezca.','Entrenar es la mejor hora de tu día.','Tu único rival es el de ayer.','El dolor de hoy es la fuerza de mañana.','Las excusas no queman calorías.','La disciplina es hacerlo también los días grises.','Nadie se arrepiente de haber entrenado.','Más fuerte que tus excusas.','Empieza donde estás. Usa lo que tienes.','Ve a por la siguiente repetición.','El progreso no siempre se ve, pero siempre está.','Un entreno malo es mejor que ninguno.','Haz que tu yo del futuro te lo agradezca.','La meta se cruza entrenando cada día un poco.','Respira, aprieta y sigue.','Hoy es buen día para superarte.','No cuentes los días, haz que los días cuenten.','El sofá puede esperar.','Cuando quieras parar, piensa por qué empezaste.','Fuerza, cabeza y corazón.','Cada gota de sudor suma.','Lo que hoy cuesta, mañana sale solo.','Ser constante es tu superpoder.','Tu cuerpo puede con más de lo que crees.','Entrena con hambre, descansa con orgullo.','No busques tiempo, hazlo.','Despacio también se llega, pero hay que moverse.','Saca la fiera que llevas dentro.','Hoy se entrena, mañana se nota.','El esfuerzo nunca se pierde.','Uno más. Siempre uno más.','Sé la razón por la que alguien empiece a entrenar.','La motivación te pone en marcha, el hábito te mantiene.','Ganar empieza en el entreno de un jueves cualquiera.','Hazlo por ti.','Cansado sí, rendido no.','Mejor sudar entrenando que llorar en la carrera.','Paso a paso se llega a la línea de meta.','Hoy suma. Siempre suma.','Las garras se afilan entrenando.'];
 function renderTop(){const xp=xpTotal(),r=rankOf(xp),h=new Date().getHours();
- $('hello').textContent=(h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+(S.name?', '+S.name:'');
- {const t=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});$('today').textContent=t[0].toUpperCase()+t.slice(1)}
+ $('hello').textContent=FRASES[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)%FRASES.length];
+ {const t=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});$('today').textContent=(h<13?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+(S.name?', '+S.name:'')+' · '+t}
  $('rankchip').innerHTML=shield(r.t,r.name,false,sleepy())+'<span>'+esc(r.name)+'</span>'}
 
 // ===== HOY =====
