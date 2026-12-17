@@ -1,4 +1,4 @@
-# Entreno
+# Zarpa
 
 App de entrenamiento (Hyrox, CrossFit y musculación) instalable en la pantalla de inicio.
 Web estática en GitHub Pages, con Firebase Authentication (usuario y contraseña) y Firestore.
