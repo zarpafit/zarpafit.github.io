@@ -694,12 +694,13 @@ const HXEX=[[['core',[['pl',3,'20"'],['cr',3,'12'],['gb',3,'10']]],['remo',[['ro
  [['wall balls',[['wb',2,'20'],['pl',3,'40"']]],['remo',[['rowe',3,'300 m a ritmo de carrera'],['fc',2,'50 m']]],['burpees',[['bbj',3,'8'],['hol',3,'20"']]],['zancadas',[['sbl',2,'20 pasos'],['ski',2,'250 m']]]]];
 const SEC={
  hyrox:{n:'Hyrox',N:12,dl:[4,8],ph:[[1,4,'Aprender las estaciones'],[5,8,'Micro Hyrox'],[9,12,'Ritmo de carrera']],
-  s(w,f,dl){const k=(w-1)%4,v=dl?Math.max(0,f-1):f,R=dl?2:[[2,2,3],[3,3,4],[3,4,4]][f][Math.min(2,k)],run=['200 m','300 m','400 m'][v]+(f==2&&k>=2&&!dl?' a ritmo de carrera':''),
-   Q={ski:['200 m','300 m','400 m'],sp:['10 m','15 m','20 m'],sl:['10 m','15 m','20 m'],bbj:['5','8','10'],rowe:['200 m','300 m','400 m'],fc:['40 m','60 m','80 m'],sbl:['10 pasos','16 pasos','20 pasos'],wb:['10','15','20']},q=id=>[id,R,Q[id][v]],q1=id=>[id,1,Q[id][v]],
-   note='Cada ronda seguida: carrera y estaciones sin parar. Descansa 1-2 minutos entre rondas.';
+  s(w,f,dl){const k=(w-1)%4,e=f==0,v=[0,0,0,0,0,1,1,1,0,2,2,3,3][w],R=[0,2,2,2,2,2,3,3,2,3,3,4,4][w],run=['150 m','200 m','300 m','400 m'][v]+(f==2&&k>=2&&!dl?' a ritmo de carrera':''),
+   Q={ski:['150 m','200 m','300 m','400 m'],sp:['10 m (ligero)','10 m','15 m','20 m'],sl:['10 m (ligero)','10 m','15 m','20 m'],bbj:['4','5','8','10'],rowe:['150 m','200 m','300 m','400 m'],fc:['30 m (ligero)','40 m','60 m','80 m'],sbl:['8 pasos (ligero)','10 pasos','16 pasos','20 pasos'],wb:['8 (balón ligero)','10','15','20']},q=id=>[id,R,Q[id][v]],q1=id=>[id,1,Q[id][v]],
+   note=v==0?'Ritmo suave, sin prisa. Descansa 2 minutos entre rondas o cuando lo necesites.':'Cada ronda seguida: carrera y estaciones sin parar. Descansa 1-2 minutos entre rondas.',
+   st=w<=2?['ski','sp','rowe','wb']:w<=6||dl?['ski','sp','sl','rowe','fc','wb']:['ski','sp','sl','bbj','rowe','fc','sbl','wb'];
    return[{k:'Micro Hyrox',t:'Estaciones 1 a 4',f:'hyrox',items:[['run',R,run],q('ski'),q('sp'),q('sl'),q('bbj')],note},
     {k:'Micro Hyrox',t:'Estaciones 5 a 8',f:'hyrox',items:[['run',R,run],q('rowe'),q('fc'),q('sbl'),q('wb')],note},
-    {k:'Mini simulacro',t:'Las 8 estaciones',f:'hyrox',items:[['run',8,run+' antes de cada estación'],q1('ski'),q1('sp'),q1('sl'),q1('bbj'),q1('rowe'),q1('fc'),q1('sbl'),q1('wb')],note:'Corre '+run+' y haz la estación, así 8 veces seguidas. Apunta el tiempo total.'}]}},
+    {k:'Mini simulacro',t:st.length+' estaciones',f:'hyrox',items:[['run',st.length,run+' antes de cada estación'],...st.map(q1)],note:v==0?'Corre '+run+' suave y haz la estación. Descansa 1 minuto entre estaciones.':'Corre '+run+' y haz la estación, así '+st.length+' veces seguidas. Apunta el tiempo total.'}]}},
  crossfit:{n:'CrossFit',N:12,dl:[4,8],ph:[[1,4,'Fundamentos'],[5,8,'Construcción'],[9,12,'Intensidad']],
   s(w,f,dl){const s=n=>Math.max(1,n-(dl?1:0));
    const A=[[['airsq',s(3),'10'],['fsq',s(3),'5 con barra vacía'],['ohp',s(3),'5 con barra vacía'],['pu',s(3),'5 (rodillas si hace falta)'],['wod',1,dl?'AMRAP 6\': 8 sentadillas, 6 cal remo, 4 flexiones':'AMRAP 8\': 10 sentadillas, 8 cal remo, 6 flexiones']],
