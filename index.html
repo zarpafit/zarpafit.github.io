@@ -337,9 +337,9 @@ nav.tabs button[aria-current=page] svg{color:var(--acc);transform:translateY(-1p
 .sets .row{display:contents}
 .prev{font-size:13px;color:var(--dim);margin-top:6px}
 .addset{margin-top:8px}
-.wobot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(8,8,8,.96);border-top:1px solid var(--line);z-index:3}
+.wobot{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
 .wobot .btn{width:100%;max-width:980px;display:block;margin:0 auto}
-.restbox{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:4;padding:14px 16px;display:flex;align-items:center;gap:14px;background:rgba(20,20,20,.97);border:1px solid var(--acc);border-radius:20px;animation:up .3s both;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.restbox{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:4;padding:14px 16px;display:flex;align-items:center;gap:14px;background:rgba(20,20,20,.97);border:1px solid var(--acc);border-radius:20px;animation:up .3s both;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .restbox svg{width:64px;height:64px;flex:none}
 .restbox .t{font-family:"Barlow Condensed",Impact,sans-serif;font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .restbox .l{font-size:13px;color:var(--mut)}
@@ -766,8 +766,8 @@ function openWorkout(){const a=S.active;if(!a)return;
   e.sets.map((s,si)=>'<div class="row'+(s[2]?' on':'')+'" data-s="'+si+'"><span class="n">'+(si+1)+'</span>'+(e.wt?'<input type="number" inputmode="decimal" step="0.5" aria-label="Kilos serie '+(si+1)+'" value="'+esc(s[0])+'" data-f="0">':'<span class="dim" style="text-align:center">—</span>')+
   '<input type="'+(e.id=='wod'?'text':'text')+'" inputmode="'+(e.id=='wod'?'text':'numeric')+'" aria-label="'+(isIso(e.id)?'Segundos':'Repeticiones')+' serie '+(si+1)+'" value="'+esc(s[1])+'" data-f="1" placeholder="'+esc(e.id=='wod'?'tiempo o rondas':'')+'"><button class="ok'+(s[2]?' on':'')+'" aria-label="'+(s[2]?'Serie hecha':'Marcar serie '+(si+1))+'">'+ICK+'</button></div>').join('')+'</div>'+
   (prev&&(e.wt||isIso(e.id))?'<div class="prev">Última vez: '+prev.map(p=>isIso(e.id)?(p[1]||0)+' s':isCd(e.id)?(p[0]||0)+' km · '+(p[1]||0)+' min':(p[0]||0)+' kg × '+(p[1]||0)).join(' · ')+'</div>':'')+
-  '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>')+'</div><div class="exmenu" hidden>'+(e.sets.length>1?'<button class="ghost small delset">− Quitar una serie</button>':'')+'<button class="ghost small delex">Quitar ejercicio</button></div></article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button></div>'+
- '<div id="restbox"></div><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div>';
+  '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>')+'</div><div class="exmenu" hidden>'+(e.sets.length>1?'<button class="ghost small delset">− Quitar una serie</button>':'')+'<button class="ghost small delex">Quitar ejercicio</button></div></article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div></div>'+
+ '<div id="restbox"></div>';
  woTick();clearInterval(clockT);clockT=setInterval(woTick,1000);
 }
 function woTick(){const a=S.active;if(!a||!$('clock'))return;const s=Math.floor((Date.now()-a.start)/1000);$('clock').textContent=(s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60);
