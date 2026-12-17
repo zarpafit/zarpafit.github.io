@@ -467,6 +467,16 @@ details.rk summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:60
 .woadd{width:100%;margin-top:4px;border:2px dashed var(--line);background:transparent;border-radius:14px;min-height:52px;font-weight:700;color:var(--mut)}
 </style>
 <div class="sheet" id="sheet" hidden><div id="sh"></div></div>
+<div class="sheet nf" id="nf" hidden></div>
+<style>
+.nf{align-items:center;padding:16px;z-index:45}
+.sheet>.nfb{background:#121212;border:1px solid var(--acc);border-radius:22px;width:min(440px,100%);max-height:88vh;overflow:auto;padding:22px 20px;animation:up .3s both;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.nfb h3{font-size:28px;margin:4px 0 8px}.nfe{font-size:38px}
+.nfl{margin:4px 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.nfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.nfo button{min-height:48px}
+.nfo button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.nfb select{width:100%;margin-top:6px}.nfb .acts{margin-top:14px}.nfb .acts .btn{width:100%}
+</style>
 
 <script>
 window.__entrenoBoot=function(FB){
@@ -1067,7 +1077,31 @@ $('install').onclick=async()=>{const e=window.__installEvt;if(!e)return;e.prompt
 function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(document.activeElement&&/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))}
 
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
+
+// ===== AVISOS AL ENTRAR =====
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']}];
+const dDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
+function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
+function welcome(){const t=today(),last=S.lastOpen,nv=S.nv||0,top=NEWS[NEWS.length-1].v;
+ const used=last||S.hist.length||Object.keys(S.log||{}).length;
+ S.lastOpen=t;
+ if(S.active||!$('wo').hidden){cache();return}
+ if(last&&dDiff(last,t)>=7){S.askD=t;cache();const g=S.body?.goal||'keep';
+  nfOpen('<div class="nfe">👋</div><h3 id="nft">¡Hace mucho que no pasas por aquí!</h3><p class="mut">Llevas '+dDiff(last,t)+' días sin entrar. Vamos a retomarlo. ¿Cuál es tu objetivo ahora?</p><div class="nfo">'+Object.entries(GOALN).map(([k,n])=>'<button class="ghost'+(k==g?' sel':'')+'" data-ng="'+k+'">'+n+'</button>').join('')+'</div><label class="lbl" for="nfsec">¿Y qué vas a entrenar?</label><select id="nfsec">'+Object.keys(SEC).map(k=>'<option value="'+k+'"'+(k==S.sec?' selected':'')+'>'+SEC[k].n+'</option>').join('')+'</select><div class="acts"><button class="btn" data-nok>¡Vamos!</button></div>');
+  if(nv<top){S.nv=top;cache()}return}
+ if(nv<top){S.nv=top;cache();if(used){const it=NEWS.filter(n=>n.v>nv).flatMap(n=>n.items);
+  nfOpen('<div class="nfe">✨</div><h3 id="nft">Hay novedades en Zarpa</h3><ul class="nfl">'+it.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="acts"><button class="btn" data-nx>¡Genial!</button></div>');return}}
+ const trained=dayset().has(t);
+ if(!trained&&(!S.askD||dDiff(S.askD,t)>=3)){S.askD=t;cache();
+  nfOpen('<div class="nfe">💪</div><h3 id="nft">¿Qué te apetece entrenar hoy?</h3><div class="nfo">'+Object.keys(SEC).map(k=>'<button class="ghost" data-ns="'+k+'">'+SEC[k].n+'</button>').join('')+'<button class="ghost" data-ns="mov">Movilidad</button><button class="ghost" data-ns="rest">Hoy descanso</button></div>');return}
+ cache()}
+$('nf').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id=='nf'||(b&&b.dataset.nx!=null)){nfClose();return}if(!b)return;
+ if(b.dataset.ng){$('nf').querySelectorAll('[data-ng]').forEach(x=>x.classList.toggle('sel',x==b));return}
+ if(b.dataset.nok!=null){const g=$('nf').querySelector('[data-ng].sel')?.dataset.ng||'keep',v=$('nfsec').value;S.body={...S.body,goal:g};saveMeta('body');nfClose();setSec(v);show('hoy');toast('Objetivo: '+GOALN[g].toLowerCase()+'. ¡A por ello!');return}
+ if(b.dataset.ns){const v=b.dataset.ns;nfClose();if(v=='rest'){toast('Descansar también es entrenar. ¡Mañana más!');return}if(v=='mov'){show('mov');return}setSec(v);show('hoy');setTimeout(()=>$('nextcard').scrollIntoView({behavior:'smooth',block:'center'}),150)}});
 renderTop();show('hoy');
+setTimeout(welcome,900);
 if(S.active)openWorkout();
 setSync('Guardado en este dispositivo');
 
