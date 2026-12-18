@@ -202,6 +202,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
    <div class="hrow"><div><h2 id="secname">Carrera híbrida</h2><div id="phase" class="mut"></div></div><div class="big"><span id="done">0</span><small id="tot"> / 72</small></div></div>
    <div id="weeks" aria-label="Semanas del plan"></div>
   </div>
+  <div id="compbox"></div>
   <div class="wh"><button class="nav" id="prev" aria-label="Semana anterior">‹</button><div><h2 id="wt">Semana 1</h2><div id="ws" class="mut"></div></div><button class="nav" id="nx" aria-label="Semana siguiente">›</button></div>
   <div id="alert" hidden></div>
   <div id="cards" class="cards"></div>
@@ -272,6 +273,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
 <section id="v-retos" class="view" hidden>
  <h2 class="ph">Liga</h2>
  <div class="league pan"><h3>Tus ligas</h3><p class="sub mut" style="margin:2px 0 8px;font-size:14px">Ligas privadas: solo entra quien tenga el código. Puntos por entrenar, batir récords y completar retos.</p><div id="lgbox"></div><div id="league"></div></div>
+ <div class="dob pan" id="dobles" hidden></div>
  <div class="sec-t"><h3>Retos de la semana</h3></div><div id="chw" class="car"></div>
  <div class="sec-t"><h3>Retos del mes</h3></div><div id="chm" class="car"></div>
 </section>
@@ -662,6 +664,33 @@ nav.tabs .fab:active{transform:scale(.92)}
 .kcb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .kcbig{font-family:"Barlow Condensed",Impact,sans-serif;font-size:56px;line-height:1;text-align:center;margin:6px 0}
 .kcbig small{font-size:18px;color:var(--dim);font-family:Inter,sans-serif}
+.ink{color:var(--ink)}
+.cdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:14px;font-weight:700;color:var(--acc2)}.cdown b{color:var(--ink)}
+details.comp{margin-top:12px;padding:12px 16px}
+details.comp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;min-height:32px;list-style:none}
+details.comp summary::-webkit-details-marker{display:none}
+details.comp .ct{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:21px}
+details.comp .cs{font-size:14px;font-weight:700;color:var(--acc2)}
+.cin{display:flex;flex-direction:column;gap:8px;margin-top:8px}.cin p{margin:0;font-size:14px}
+.cn{display:flex;flex-direction:column}.cn b{font-size:18px}
+.clist{list-style:none;margin:0;padding:0}.clist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.clist li span{display:flex;flex-direction:column}.clist small{color:var(--dim)}.clist li.past{opacity:.6}
+.cin>.ghost{align-self:flex-start}
+#weeks button.cw span{color:var(--acc2);font-weight:800}
+input[type=date]{width:100%;font-size:16px;background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);color-scheme:dark}
+.dob{margin-top:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.dob h3{font-size:24px}.dob p{margin:0;font-size:14px}.dob .sg{margin:4px 0}
+.simgo{width:100%;margin:10px 0 0}
+.sim{padding:14px;margin-top:10px;display:flex;flex-direction:column;gap:6px;border-color:#5a1219}
+.sim .ch{display:flex;justify-content:space-between;align-items:center}.sim #simtot{font-size:24px}
+.simnow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}.simnow small{color:var(--dim)}.simnow b{font-size:18px}.simnow .cond{font-size:34px;color:var(--acc2)}
+.simsp summary,.simres summary{cursor:pointer;font-weight:700;color:var(--mut);font-size:14px}
+.simsp ol,.simres ol{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.simsp li,.simres li{display:grid;grid-template-columns:minmax(0,1fr) auto 4.2em;gap:8px;padding:4px 0;border-top:1px solid var(--line);text-align:start}
+.simsp li{grid-template-columns:minmax(0,1fr) auto}
+.simres li i{font-style:normal;font-weight:700;text-align:end}.simres i.up{color:#7ee08a}.simres i.dn{color:var(--acc2)}.simres li.t{font-weight:800}
+.simres{margin-top:12px;text-align:start}
+.est{margin-top:12px;background:rgba(0,0,0,.35);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--mut)}
+.est b{font-family:"Barlow Condensed",Impact,sans-serif;font-size:34px;color:var(--ink)}
 </style>
 <script>
 window.__entrenoBoot=function(FB){
@@ -847,7 +876,7 @@ function sleepy(){const t=todayN(),ds=dayset();if(!ds.size)return false;for(cons
 
 // ===== ESTADO =====
 const LK='entreno-v2-'+FB.uid;
-let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],body:{},supl:[],eat:{},leagues:[],lsel:'',name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
+let S={log:{},edits:{},swaps:{},routines:[],free:[],xdays:{},cx:[],body:{},supl:[],eat:{},leagues:[],lsel:'',comps:[],pairs:{},name:'',ch:{},sec:'hyrox',mt:{},hist:[],rest:90,active:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('hyrox-log-v1')||'{}');for(const k in old)if(!S.log[k])S.log[k]=old[k]}catch(e){}
 S.hist=S.hist||[];S.rest=S.rest||90;
@@ -859,11 +888,11 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const fmt=(s,o={day:'numeric',month:'long'})=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(ZLOC,o)};
 let db=null,uid=null,ready=false,board={},cur=1,view='hoy',mode='plan';
 const setSync=t=>{$('sync').textContent=t;$('sync').hidden=!/No se pudo|Sin conexión|sin conexión|Falta/.test(t)};
-const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues','body','supl','eat','lw'];
+const META=['edits','swaps','routines','free','name','ch','hist','rest','xdays','cx','leagues','body','supl','eat','lw','comps','pairs'];
 const tm={};
 function wr(id,data){if(!db||!ready)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{db.doc('users/'+uid+'/items/'+id).set(data).catch(()=>setSync('No se pudo guardar en tu cuenta: queda en este dispositivo'))},600)}
 function saveLog(k){S.log[k].t=Date.now();cache();wr(k,{...S.log[k]});pushBoard()}
-function saveMeta(m){S.mt[m]=Date.now();cache();wr('x-'+m,{v:S[m],t:S.mt[m]});if(['name','ch','free','hist','xdays','leagues'].includes(m))pushBoard()}
+function saveMeta(m){S.mt[m]=Date.now();cache();wr('x-'+m,{v:S[m],t:S.mt[m]});if(['name','ch','free','hist','xdays','leagues','pairs'].includes(m))pushBoard()}
 
 // ===== FECHAS =====
 const DAY=86400000,dayAt=(y,m,d)=>Date.UTC(y,m-1,d)/DAY;
@@ -929,7 +958,7 @@ for(const id of['secs2','secs3'])$(id).addEventListener('change',e=>{if(!e.targe
 function renderPet(){const xp=xpTotal(),r=rankOf(xp),zz=sleepy(),p=r.i<20?(xp-r.lo)/(r.hi-r.lo)*100:100,nx=r.i<20?rankOf(r.hi):null;
  $('pet').innerHTML='<button class="pb-sh" type="button" aria-label="Tu mascota, tócala">'+shield(r.t,r.name,false,zz)+'</button><div class="pb-i"><span class="lbl">Tu mascota</span><b>'+esc(r.name)+'</b><div class="bar"><i data-w="'+p+'%"></i></div><small>'+(zz?(()=>{const n=DECAY-daysIdle()%DECAY;return 'Está dormida. Si no entrenas en '+n+(n==1?' día':' días')+', bajará un nivel'})():nx?(nx.t>r.t?'Le faltan '+(r.hi-xp)+' puntos para evolucionar a '+esc(TIERS[nx.t][0]):'Le faltan '+(r.hi-xp)+' puntos para '+esc(nx.name)):'Ha llegado a su última evolución')+'</small><button class="pb-more" type="button">Ver evoluciones ›</button></div>';growBars($('pet'))}
 function secTotals(sec){const c=SEC[sec],wb=[];for(let w=1;w<=c.N;w++){let n=0;for(let t=0;t<nD(sec);t++)if(S.log[lk(sec,w,t)]?.done)n++;wb.push(n)}return wb}
-function nextUp(sec){const c=SEC[sec];for(let w=1;w<=c.N;w++)for(let p=0;p<nD(sec);p++){const t=ordS(sec,w)[p];if(!S.log[lk(sec,w,t)]?.done)return[w,p,t]}return null}
+function nextUp(sec){const c=SEC[sec],cp=compNow(sec),w0=cp?cp.w:1;for(let w=w0;w<=c.N;w++)for(let p=0;p<nD(sec);p++){const t=ordS(sec,w)[p];if(!S.log[lk(sec,w,t)]?.done)return[w,p,t]}return cp?[cp.w,0,ordS(sec,cp.w)[0]]:null}
 
 // ===== REDISEÑO: iconos, ilustraciones, selector de disciplina =====
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 001.5.9l11.4-7.2a1 1 0 000-1.7L8.5 3.9A1 1 0 007 4.8z"/></svg>';
@@ -954,7 +983,7 @@ function renderHoy(){
  const sec=S.sec,nu=nextUp(sec),head='<div class="illu">'+ILLU[sec]+'</div>'+secTitle(sec);
  if(!nu){$('nextcard').innerHTML=head+'<h2>¡Plan completado!</h2><p class="mut">Has terminado las '+SEC[sec].N+' semanas. Prueba otra disciplina o crea tu rutina.</p>'}
  else{const [w,p,t]=nu,s=plan(sec,w)[t],items=itemsOf(sec,w,t,s.items),mus=[...new Set(items.flatMap(([id])=>(MU[id]||[]).map(i=>MUS[i])))].slice(0,4),min=10+items.length*6;
-  $('nextcard').innerHTML=head+'<span class="tag">SEMANA '+w+' · DÍA '+(p+1)+'</span><h2>'+esc(s.t)+'</h2><div class="meta">'+items.length+' ejercicios · unos '+min+' min</div>'+
+  $('nextcard').innerHTML=head+compLine(sec)+'<span class="tag">SEMANA '+w+' · DÍA '+(p+1)+'</span><h2>'+esc(s.t)+'</h2><div class="meta">'+items.length+' ejercicios · unos '+min+' min</div>'+
   '<div class="chips">'+mus.map(m=>'<span class="chip">'+esc(m)+'</span>').join('')+'</div>'+WU(items,s.f)+
   '<button class="btn go big" data-start="'+lk(sec,w,t)+'">'+PLAY+'Empezar entreno</button><div class="row2"><button class="ghost" data-see="'+w+'">Ver sesión</button><button class="ghost" data-quick="'+lk(sec,w,t)+'">Ya la hice</button></div>'}
  const L={en:['M','T','W','T','F','S','S'],fr:['L','M','M','J','V','S','D']}[ZLANG]||['L','M','X','J','V','S','D'],tn=todayN();
@@ -977,9 +1006,9 @@ function renderPlan(){
  const sec=S.sec,c=SEC[sec],f=phOf(sec,cur),dl=c.dl.includes(cur),wb=secTotals(sec),n=wb.reduce((a,b)=>a+b,0);
  secButtons('secs2');
  $('secname').textContent=c.n+' desde cero';$('phase').textContent=c.N+' semanas · '+nD(sec)+' días por semana';
- $('done').textContent=n;$('tot').textContent=' / '+c.N*nD(sec);
+ $('done').textContent=n;$('tot').textContent=' / '+c.N*nD(sec);$('compbox').innerHTML=compHtml(sec);
  $('weeks').style.gridTemplateColumns='repeat('+(c.N>12&&innerWidth<640?12:c.N)+',minmax(0,1fr))';
- $('weeks').innerHTML=wb.map((v,i)=>{const w=i+1;return '<button class="'+(c.dl.includes(w)?'dl ':'')+(w==cur?'sel':'')+'" data-w="'+w+'" aria-label="Semana '+w+', '+v+' de '+nD(sec)+' hechas"><i data-dim="height" data-w="'+(v/nD(sec)*100)+'%" style="height:0"></i><span>'+w+'</span></button>'}).join('');
+ const cpw=compNow(sec)?.w;$('weeks').innerHTML=wb.map((v,i)=>{const w=i+1;return '<button class="'+(c.dl.includes(w)?'dl ':'')+(w==cpw?'cw ':'')+(w==cur?'sel':'')+'" data-w="'+w+'" aria-label="Semana '+w+', '+v+' de '+nD(sec)+' hechas"><i data-dim="height" data-w="'+(v/nD(sec)*100)+'%" style="height:0"></i><span>'+w+'</span></button>'}).join('');
  growBars($('weeks'));
  $('wt').textContent='Semana '+cur+(dl?' · descarga':'');$('ws').textContent=c.ph[f][2]+' · semanas '+c.ph[f][0]+'-'+c.ph[f][1];
  $('prev').disabled=cur==1;$('nx').disabled=cur==c.N;
@@ -1098,7 +1127,7 @@ function openWorkout(){const a=S.active;if(!a)return;
  $('wo').hidden=false;document.body.style.overflow='hidden';
  $('wo').innerHTML='<div class="wotop"><div class="r1"><button class="ghost" id="woexit" aria-label="Salir del entreno">✕</button><h2>'+esc(a.name)+'</h2><span id="clock">0:00</span></div><div class="bar"><i id="wobar" style="width:0"></i></div></div>'+
  '<div class="woin"><details class="warm exc"><summary>Calentamiento · '+(a.wdone.length>=a.warm.length?'✓ hecho':a.wdone.length+'/'+a.warm.length)+'</summary><div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">'+
-  a.warm.map((w,i)=>'<label class="chkl" style="margin:0"><input type="checkbox" data-wu="'+i+'"'+(a.wdone.includes(i)?' checked':'')+'> '+esc(w)+'</label>').join('')+'<button class="ghost small" id="wuall" style="margin-top:6px">Marcar todo hecho</button></div></details>'+
+  a.warm.map((w,i)=>'<label class="chkl" style="margin:0"><input type="checkbox" data-wu="'+i+'"'+(a.wdone.includes(i)?' checked':'')+'> '+esc(w)+'</label>').join('')+'<button class="ghost small" id="wuall" style="margin-top:6px">Marcar todo hecho</button></div></details>'+simHtml()+
  a.ex.map((e,ei)=>{const prev='prev' in e?e.prev:lastOf(e.id);return '<article class="exc pan" data-e="'+ei+'"><div class="hrow3"><div><h3>'+gIcon(e.id)+esc(exName(e.id))+'</h3><div class="tgt">Objetivo: '+esc(e.target)+'</div>'+(ytBtn(e.id)?'<a class="ytl" href="'+ytUrl(e.id)+'" target="_blank" rel="noopener">'+ytBtn(e.id).replace(/^<a[^>]*>|<\/a>$/g,'')+'Ver cómo se hace</a>':'')+'</div></div>'+
   '<div class="sets"><span class="hd">Serie</span><span class="hd">'+(isCd(e.id)?'Km':e.wt?'Kg':'—')+'</span><span class="hd">'+(e.id=='wod'?'Resultado':isCd(e.id)?'Minutos':isIso(e.id)?'Segundos':'Reps')+'</span><span class="hd"></span>'+
   e.sets.map((s,si)=>'<div class="row'+(s[2]?' on':'')+'" data-s="'+si+'"><span class="n">'+(si+1)+'</span>'+(e.wt?'<input type="number" inputmode="decimal" step="0.5" aria-label="Kilos serie '+(si+1)+'" value="'+esc(s[0])+'" data-f="0">':'<span class="dim" style="text-align:center">—</span>')+
@@ -1108,7 +1137,7 @@ function openWorkout(){const a=S.active;if(!a)return;
  woTick();clearInterval(clockT);clockT=setInterval(woTick,1000);
 }
 function woTick(){const a=S.active;if(!a||!$('clock'))return;const s=Math.floor((Date.now()-a.start)/1000);$('clock').textContent=(s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60);
- const [d,n]=woProgress();$('wobar').style.width=(n?d/n*100:0)+'%';
+ const [d,n]=woProgress();$('wobar').style.width=(n?d/n*100:0)+'%';simTick();
  if(restT){const left=Math.ceil((restT.end-Date.now())/1000);if(left<=0){restT=null;$('restbox').innerHTML='';try{navigator.vibrate?.([250,120,250])}catch(e){};beep();toast('¡A por la siguiente serie!')}else drawRest(left)}}
 function drawRest(left){const p=left/restT.len,C=2*Math.PI*26;
  $('restbox').innerHTML='<div class="restbox" role="timer" aria-live="off"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#2c2c2c" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#e11d2e" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-p))+'" transform="rotate(-90 32 32)"/></svg><div><div class="t">'+Math.floor(left/60)+':'+pad(left%60)+'</div><div class="l">Descanso</div></div><div class="b"><button class="ghost" data-r="-15">−15</button><button class="ghost" data-r="15">+15</button><button class="ghost" data-r="skip">Saltar</button></div></div>'}
@@ -1119,6 +1148,7 @@ $('wo').addEventListener('input',e=>{const a=S.active;if(!a)return;const t=e.tar
 $('wo').addEventListener('click',e=>{const a=S.active;if(!a)return;const b=e.target.closest('button');if(!b)return;
  if(b.id=='woexit'){if(b.dataset.sure){S.active=null;cache();closeWorkout()}else{b.dataset.sure=1;b.textContent='¿Salir sin guardar?';b.style.width='auto'}return}
  if(b.id=='wofin'){finishWorkout();return}
+ if(b.dataset.sim){simAct(b.dataset.sim);return}
  if(b.id=='woadd'){woAddSheet();return}
  if(b.id=='wuall'){a.wdone=a.warm.map((_,i)=>i);cache();const d=b.closest('details');d.querySelectorAll('input[data-wu]').forEach(i=>i.checked=true);d.open=false;d.querySelector('summary').textContent='Calentamiento · ✓ hecho';return}
  if(b.classList.contains('more')){const m=b.closest('.exc').querySelector('.exmenu');m.hidden=!m.hidden;return}
@@ -1156,7 +1186,7 @@ function finishWorkout(){const a=S.active;const [d]=woProgress();
  let vol=0;for(const e of ex)if(!isCd(e.id))for(const s of e.sets)if(s[2]&&typeof s[1]=='number')vol+=(+s[0]||0)*s[1];
  const prs=[];for(const e of ex){if(isCd(e.id))continue;const b=before[e.id];const top=e.sets.filter(s=>s[2]&&s[0]>0).sort((x,y)=>y[0]-x[0])[0];if(top&&(!b||top[0]>b.kg))prs.push(exName(e.id)+': '+top[0]+' kg × '+top[1])}
  const xp=50+d*5+prs.length*25+(a.wdone.length==a.warm.length?10:0),r0=rankOf(xpTotal()),m0=new Set(earned());
- const h={id:Date.now().toString(36),at:today(),dur,name:a.name,ref:a.ref,sec:a.sec,ex,vol:Math.round(vol),xp,pr:prs};
+ const h={id:Date.now().toString(36),at:today(),dur,name:a.name,ref:a.ref,sec:a.sec,ex,vol:Math.round(vol),xp,pr:prs};const sim=simSave(a);if(sim)h.sim=sim;const simPrev=sim?[...S.hist].reverse().find(x=>x.sim&&x.sim.sig==sim.sig)?.sim:null;
  S.hist.push(h);S.hist=S.hist.slice(-200);lastH=h;
  if(a.ref.startsWith('p:')){const k=a.ref.slice(2);S.log[k]={...(S.log[k]||{}),done:true,at:today()};saveLog(k)}
  if(a.ref.startsWith('x:')){const d=xfind(a.ref.slice(2))[1];if(d){d.done=true;d.at=today();saveMeta('xdays')}}
@@ -1165,7 +1195,7 @@ function finishWorkout(){const a=S.active;const [d]=woProgress();
  const r1=rankOf(xpTotal()),nm=MEDALS.filter(m=>!m0.has(m.id)&&earned().includes(m.id));
  $('sum').innerHTML='<div class="box">'+(r1.t>r0.t?'':'<div class="celeb">'+shield(r1.t,r1.name)+'</div>')+'<div class="lbl" style="color:var(--acc2)">ENTRENO COMPLETADO</div><h2>'+esc(h.name)+'</h2><div class="sg"><div><b>'+dur+'</b>'+(dur==1?'minuto':'minutos')+'</div><div><b>'+d+'</b>'+(d==1?'serie':'series')+'</div><div><b>'+(vol>=1000?(vol/1000).toFixed(1)+'k':Math.round(vol))+'</b>kg movidos</div></div>'+
   '<div class="xp">+'+xp+'</div><div class="mut">puntos</div>'+(r1.t>r0.t?'<div class="evo"><span class="o">'+shield(r0.t,r0.name)+'</span><span class="n">'+shield(r1.t,r1.name)+'</span></div><b class="cond" style="font-size:28px">¡Tu mascota ha evolucionado a '+esc(TIERS[r1.t][0])+'!</b>':r1.i>r0.i?'<div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px">'+shield(r1.t,r1.name)+'<b class="cond" style="font-size:26px">¡Subes a '+esc(r1.name)+'!</b></div>':'')+
-  (prs.length||nm.length?'<ul>'+prs.map(p=>'<li>Récord · '+esc(p)+'</li>').join('')+nm.map(m=>'<li class="md">🏅 Nueva medalla · '+esc(m.n)+'</li>').join('')+'</ul>':'')+'<div class="lbl">¿Cuánto te ha costado? (1 muy fácil · 10 al límite)</div><div class="rpe" id="sumrpe">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<button data-n="'+n+'" aria-pressed="false">'+n+'</button>').join('')+'</div><textarea id="sumnote" aria-label="Notas" placeholder="Notas: sensaciones, molestias… (opcional)"></textarea><button class="btn" id="sumok" style="margin-top:14px;width:100%">Genial</button></div>';
+  (sim?simRes(sim,simPrev):'')+(prs.length||nm.length?'<ul>'+prs.map(p=>'<li>Récord · '+esc(p)+'</li>').join('')+nm.map(m=>'<li class="md">🏅 Nueva medalla · '+esc(m.n)+'</li>').join('')+'</ul>':'')+'<div class="lbl">¿Cuánto te ha costado? (1 muy fácil · 10 al límite)</div><div class="rpe" id="sumrpe">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<button data-n="'+n+'" aria-pressed="false">'+n+'</button>').join('')+'</div><textarea id="sumnote" aria-label="Notas" placeholder="Notas: sensaciones, molestias… (opcional)"></textarea><button class="btn" id="sumok" style="margin-top:14px;width:100%">Genial</button></div>';
  $('sum').hidden=false;$('wo').hidden=true;$('wo').innerHTML='';confetti();
 }
 let lastH=null;
@@ -1258,8 +1288,8 @@ function chOf(kind){const p=kind=='w'?WP():MP(),n=+p.split('-')[1],pool=kind=='w
  return{p,list:[{id:'ses',t:kind=='w'?'Entrena 3 días':'Entrena 12 días',goal:kind=='w'?3:12,u:'días',auto:1},a,b]}}
 function sessionsIn(p){let n=0;for(const at of dayset()){const d=dayOfStr(at);if(p[0]=='W'){const [y,w]=isoWeek(d);if('W'+y+'-'+w==p)n++}else{const q=parts(d);if('M'+q.y+'-'+q.m==p)n++}}return n}
 const myVal=(p,id)=>id=='ses'?sessionsIn(p):(+S.ch[p]?.[id]||0);
-function memberData(){const v={};for(const k of['w','m']){const c=chOf(k);v[c.p]={};for(const x of c.list)v[c.p][x.id]=myVal(c.p,x.id)}return{name:(S.name||'Sin nombre').slice(0,40),v,xp:xpTotal(),t:Date.now()}}
-function pushBoard(){if(!db||!ready||!uid)return;clearTimeout(tm.board);tm.board=setTimeout(()=>{const d=memberData();for(const l of S.leagues||[])db.doc('leagues/'+l.c+'/members/'+uid).set(d).catch(()=>{})},800)}
+function memberData(){const v={};for(const k of['w','m']){const c=chOf(k);v[c.p]={};for(const x of c.list)v[c.p][x.id]=myVal(c.p,x.id)}v.wk=WP();v.wd=weekDays();return{name:(S.name||'Sin nombre').slice(0,40),v,xp:xpTotal(),t:Date.now()}}
+function pushBoard(){if(!db||!ready||!uid)return;clearTimeout(tm.board);tm.board=setTimeout(()=>{const d=memberData();for(const l of S.leagues||[])db.doc('leagues/'+l.c+'/members/'+uid).set({...d,v:{...d.v,pair:(S.pairs||{})[l.c]||''}}).catch(()=>{})},800)}
 function chCard(c,x){const mine=myVal(c.p,x.id),pct=Math.min(100,mine/x.goal*100);
  const rows=Object.entries(board).map(([id,d])=>({id,name:id==uid?(S.name||'Tú'):(d.name||'Sin nombre'),v:id==uid?mine:(+d.v?.[c.p]?.[x.id]||0)}));
  if(!board[uid])rows.push({id:uid||'me',name:S.name||'Tú',v:mine});rows.sort((a,b)=>b.v-a.v);
@@ -1308,7 +1338,7 @@ function renderRetos(){const w=chOf('w'),m=chOf('m');subLeague();renderLgBox();
  const rows=Object.entries(board).map(([id,d])=>({id,name:id==uid?(S.name||'Tú'):(d.name||'Sin nombre'),xp:id==uid?xpTotal():(+d.xp||0)}));
  if(!board[uid])rows.push({id:uid||'me',name:S.name||'Tú',xp:xpTotal()});rows.sort((a,b)=>b.xp-a.xp);
  $('league').innerHTML=!curL()?'':rows.slice(0,30).map((r,i)=>{const k=rankOf(r.xp);return '<div class="lrow'+(r.id==uid||r.id=='me'?' me':'')+'"><span>'+(i+1)+'</span>'+shield(k.t,k.name)+'<span>'+esc(r.name)+'<small>'+esc(k.name)+'</small></span><span>'+r.xp+'</span></div>'}).join('');
- $('chw').innerHTML=w.list.map(x=>chCard(w,x)).join('');$('chm').innerHTML=m.list.map(x=>chCard(m,x)).join('');growBars($('v-retos'))}
+ renderDobles();$('chw').innerHTML=w.list.map(x=>chCard(w,x)).join('');$('chm').innerHTML=m.list.map(x=>chCard(m,x)).join('');growBars($('v-retos'))}
 let lastAdd=null;
 function addCh(id,amt){const ps=[chOf('w'),chOf('m')].filter(c=>c.list.some(x=>x.id==id&&!x.auto)).map(c=>c.p);
  for(const p of ps){S.ch[p]=S.ch[p]||{};S.ch[p][id]=Math.max(0,(+S.ch[p][id]||0)+amt)}
@@ -1318,6 +1348,95 @@ for(const box of['chw','chm'])$(box).addEventListener('click',e=>{const b=e.targ
  if(b.dataset.a=='open'){openCh=id;renderRetos();document.querySelector('.chc[data-id="'+id+'"] input')?.focus();return}
  if(b.dataset.a=='undo'){if(lastAdd&&lastAdd.id==id){addCh(id,-lastAdd.a);lastAdd=null;renderRetos()}return}
  let a=b.dataset.a=='in'?+c.querySelector('input').value:+b.dataset.a;if(!(a>0))return;a=Math.min(a,100000);lastAdd={id,a};addCh(id,a)});
+
+// ===== COMPETICIONES =====
+function compsOf(sec){return (S.comps||[]).filter(c=>c.sec==sec).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function compNow(sec){const t=today(),l=compsOf(sec),i=l.findIndex(c=>c.d>=t);if(i<0||!SEC[sec])return null;const c=l[i],prev=i>0?l[i-1].d:'';
+ let st=c.s||t;if(prev&&prev>=st)st=dayStr(dayOfStr(prev)+1);if(st>t)st=t;
+ const N=SEC[sec].N,w0=c.lv=='med'?Math.min(5,N):1,span=N-w0+1,m0=monday(dayOfStr(st)),mr=monday(dayOfStr(c.d)),mt=monday(todayN()),
+  T=Math.round((mr-m0)/7)+1,k=Math.round((mt-m0)/7),left=Math.round((mr-mt)/7);
+ const w=T>=span?Math.max(w0,N-left):Math.min(N,w0+(T<=1?span-1:Math.round(k*(span-1)/(T-1))));
+ return{c,w,days:dayOfStr(c.d)-todayN(),left,race:left==0}}
+function compLine(sec){const cp=compNow(sec);if(!cp)return '';return '<div class="cdown"><span aria-hidden="true">🏁</span><b>'+esc(cp.c.n)+'</b><span>'+(cp.days==0?'¡Hoy es el día!':cp.days==1?'Falta 1 día':'Faltan '+cp.days+' días')+'</span></div>'}
+let compOpen=false;
+function compHtml(sec){const cp=compNow(sec),l=compsOf(sec),t=today(),last=simLast();
+ let h='<details class="comp pan"'+(compOpen?' open':'')+'><summary><span class="ct">🏁 Competición</span><span class="cs">'+(cp?(cp.days==0?'¡Hoy!':cp.days==1?'Falta 1 día':'Faltan '+cp.days+' días'):'Añade tu fecha')+'</span></summary><div class="cin">';
+ if(cp)h+='<div class="cn"><b>'+esc(cp.c.n)+'</b><span class="mut">'+esc(fmt(cp.c.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div><p class="mut">'+(cp.race?'Semana de la carrera. Haz 2 sesiones cortas y suaves y descansa los 2 días antes.':'Plan ajustado a tu fecha. Esta semana toca la semana '+cp.w+' de '+SEC[sec].N+'.')+'</p>';
+ else h+='<p class="mut">Pon la fecha de tu competición y el plan se ajusta solo a las semanas que quedan.</p>';
+ if(sec=='hyrox'&&last)h+='<p class="mut">Último simulacro <b class="ink">'+hms(last.tot)+'</b>'+(last.est?'. Tiempo estimado de carrera <b class="ink">'+hms(last.est)+'</b>':'')+'</p>';
+ if(l.length)h+='<ul class="clist">'+l.map(c=>'<li class="'+(c.d<t?'past':'')+'"><span><b>'+esc(c.n)+'</b><small>'+esc(fmt(c.d,{day:'numeric',month:'short',year:'numeric'}))+(c.d<t?' · hecha':'')+'</small></span><button class="ghost small" data-cpdel="'+esc(c.id)+'" aria-label="Borrar competición">✕</button></li>').join('')+'</ul>';
+ return h+'<button class="ghost small" data-cpadd>+ Añadir competición</button></div></details>'}
+function compForm(){nfOpen('<h3 id="nft">Nueva competición</h3><p class="mut" style="margin:0">El plan se ajusta solo a las semanas que quedan hasta la fecha. Puedes poner varias.</p><label class="lbl" for="cp-n">Nombre</label><input id="cp-n" type="text" maxlength="40" placeholder="Por ejemplo, Carrera de mi ciudad"><label class="lbl" for="cp-d">Fecha</label><input id="cp-d" type="date" min="'+today()+'"><label class="lbl" for="cp-s">Disciplina</label><select id="cp-s">'+Object.keys(SEC).map(k=>'<option value="'+k+'"'+(k==S.sec?' selected':'')+'>'+esc(SEC[k].n)+'</option>').join('')+'</select><label class="lbl" for="cp-l">Tu nivel</label><select id="cp-l"><option value="ini">Empiezo de cero</option><option value="med">Ya entreno</option></select><p class="mut" id="cp-m" role="status" style="margin:6px 0 0;color:var(--acc2)"></p><div class="acts"><button class="btn" data-cpok>Guardar</button><button class="ghost" data-cpno>Cancelar</button></div>')}
+$('nf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cpno!=null){nfClose();return}
+ if(b.dataset.cpok!=null){const n=$('cp-n').value.trim().slice(0,40),d=$('cp-d').value,sec=$('cp-s').value,lv=$('cp-l').value,max=dayStr(todayN()+730);
+  if(!n){$('cp-m').textContent='Ponle un nombre';return}if(!/^\d{4}-\d\d-\d\d$/.test(d)||d<today()||d>max){$('cp-m').textContent='Elige una fecha de hoy en adelante';return}
+  S.comps=[...(S.comps||[]),{id:Date.now().toString(36),sec,n,d,s:today(),lv}].slice(-20);saveMeta('comps');nfClose();compOpen=true;
+  const cp=compNow(sec);setSec(sec);toast(cp&&cp.c.d==d?'Plan ajustado: esta semana toca la semana '+cp.w:'Competición guardada')}});
+$('compbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cpadd!=null){compForm();return}
+ if(b.dataset.cpdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';return}S.comps=(S.comps||[]).filter(c=>c.id!=b.dataset.cpdel);saveMeta('comps');compOpen=true;setSec(S.sec)}});
+$('compbox').addEventListener('toggle',e=>{if(e.target.matches('details.comp'))compOpen=e.target.open},true);
+
+// ===== DOBLES =====
+function weekDays(){const m=monday(todayN()),ds=dayset();return [0,1,2,3,4,5,6].map(i=>dayStr(m+i)).filter(d=>ds.has(d))}
+const PAIRG=6;
+function renderDobles(){const l=curL(),el=$('dobles');if(!l||!uid){el.hidden=true;return}el.hidden=false;
+ const me=uid,my=(S.pairs||{})[l.c]||'',wp=WP(),nm=id=>id==me?(S.name||'Tú'):(board[id]?.name||'Sin nombre'),xpOf=id=>id==me?xpTotal():(+board[id]?.xp||0),
+  pairOf=id=>id==me?my:(board[id]?.v?.pair||''),daysOf=id=>id==me?weekDays():(board[id]?.v?.wk==wp?(board[id].v.wd||[]):[]),others=Object.keys(board).filter(id=>id!=me);
+ let h='<h3>Dobles</h3>';
+ if(!others.length)h+='<p class="mut">Invita a alguien a la liga para entrenar en pareja.</p>';
+ else h+='<label class="lbl" for="pairsel">Tu pareja</label><select id="pairsel"><option value="">Sin pareja</option>'+others.map(id=>'<option value="'+esc(id)+'"'+(id==my?' selected':'')+'>'+esc(nm(id))+'</option>').join('')+'</select>';
+ if(my&&board[my]){if(pairOf(my)==me){const a=daysOf(me),b=daysOf(my),tog=a.filter(d=>b.includes(d)).length,tot=a.length+b.length;
+   h+='<div class="sg"><div><b>'+(xpOf(me)+xpOf(my))+'</b>puntos juntos</div><div><b>'+tot+'</b>entrenos esta semana</div><div><b>'+tog+'</b>días juntos</div></div><span class="lbl">Reto de pareja · '+PAIRG+' entrenos entre los dos</span><div class="bar"><i data-w="'+Math.min(100,tot/PAIRG*100)+'%"></i></div>'+(tot>=PAIRG?'<span class="edited">¡Reto conseguido!</span>':'')}
+  else h+='<p class="mut">Esperando a que <b class="ink">'+esc(nm(my))+'</b> te elija también.</p>'}
+ else if(others.length)h+='<p class="mut">Elige a tu pareja. Cuando os elijáis los dos, sumáis puntos juntos y tenéis un reto semanal.</p>';
+ const seen=new Set(),pairs=[];for(const id of[me,...others]){const p=pairOf(id);if(p&&!seen.has(id)&&(p==me||board[p])&&pairOf(p)==id){seen.add(id);seen.add(p);pairs.push({a:id,b:p,xp:xpOf(id)+xpOf(p)})}}
+ pairs.sort((x,y)=>y.xp-x.xp);
+ if(pairs.length>1||(pairs.length&&!pairs.some(p=>p.a==me||p.b==me)))h+='<details class="rk"><summary>Clasificación de parejas</summary><ol class="rank">'+pairs.map((p,i)=>'<li class="'+(p.a==me||p.b==me?'me':'')+'"><span>'+(i+1)+'</span><span>'+esc(nm(p.a))+' + '+esc(nm(p.b))+'</span><span>'+p.xp+'</span></li>').join('')+'</ol></details>';
+ el.innerHTML=h}
+$('dobles').addEventListener('change',e=>{if(e.target.id!='pairsel')return;const l=curL();if(!l)return;S.pairs={...(S.pairs||{}),[l.c]:e.target.value};saveMeta('pairs');e.target.blur();renderRetos();toast(e.target.value?'Pareja elegida':'Sin pareja')});
+
+// ===== SIMULACRO CON PARCIALES =====
+const HXS=['ski','sp','sl','bbj','rowe','fc','sbl','wb'],HXF={ski:[1000,300],sp:[50,240],sl:[50,300],bbj:[40,330],rowe:[1000,300],fc:[200,150],sbl:[100,330],wb:[100,360]};
+const hms=t=>{t=Math.round(t);return t>=3600?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60)+':'+pad(t%60):mmss(t)};
+function simSegs(a){if(a.sec!='hyrox')return null;const run=a.ex.find(e=>e.id=='run'),st=a.ex.filter(e=>HXS.includes(e.id));if(!run||!st.length)return null;
+ const R=run.sets.length,segs=[];
+ if(st.every(e=>e.sets.length==1)&&R==st.length)st.forEach((e,j)=>segs.push({id:'run',s:j},{id:e.id,s:0}));
+ else for(let k=0;k<R;k++){segs.push({id:'run',s:k});for(const e of st)if(e.sets[k])segs.push({id:e.id,s:k})}
+ return segs}
+const segName=g=>exName(g.id)+(g.id=='run'?' '+(g.s+1):'');
+function simHtml(){const a=S.active;if(!a)return '';const m=a.sim;
+ if(!m)return simSegs(a)?'<button class="ghost simgo" data-sim="start">⏱ Simulacro con parciales</button>':'';
+ const i=m.sp.length,fin=i>=m.segs.length;
+ return '<div class="sim pan"><div class="ch"><span class="tag">Simulacro</span><b class="cond" id="simtot">0:00</b></div>'+
+  (fin?'<b class="cond" style="font-size:26px">¡Simulacro terminado!</b><p class="mut" style="margin:4px 0 0">Pulsa «Terminar entreno» para guardarlo y compararlo.</p>':
+   !m.ts?'<p class="mut" style="margin:4px 0 8px">Cronometra cada carrera y cada estación. Toca «Siguiente» al acabar cada parte.</p><button class="btn big" data-sim="go">Empezar</button>':
+   '<div class="simnow"><small>'+(i+1)+' / '+m.segs.length+'</small><b>'+esc(segName(m.segs[i]))+'</b><span class="cond" id="simseg">0:00</span></div><button class="btn big" data-sim="next">'+(i==m.segs.length-1?'Terminar simulacro':'Siguiente ›')+'</button>')+
+  (i?'<details class="simsp"><summary>Parciales ('+i+')</summary><ol>'+m.sp.map((t,j)=>'<li><span>'+esc(segName(m.segs[j]))+'</span><b>'+mmss(t)+'</b></li>').join('')+'</ol></details>':'')+
+  (fin?'':'<button class="ghost small" data-sim="x" style="margin-top:8px">Cancelar simulacro</button>')+'</div>'}
+function simTick(){const m=S.active?.sim;if(!m||!m.ts)return;const n=Date.now(),a=$('simtot'),b=$('simseg');if(a)a.textContent=hms(((m.end||n)-m.ts)/1000);if(b)b.textContent=mmss((n-m.t0)/1000)}
+function simAct(k){const a=S.active;if(!a)return;
+ if(k=='start'){const segs=simSegs(a);if(segs)a.sim={segs,sp:[],ts:0,t0:0}}
+ else if(k=='go'){a.sim.ts=a.sim.t0=Date.now();restT=null;$('restbox').innerHTML='';beep(1)}
+ else if(k=='x'){a.sim=null}
+ else if(k=='next'){const m=a.sim,n=Date.now(),g=m.segs[m.sp.length],t=(n-m.t0)/1000;m.sp.push(Math.round(t));m.t0=n;
+  const E=a.ex.find(e=>e.id==g.id),s=E?.sets[g.s];if(s){s[2]=true;if(isCd(g.id)){s[1]=Math.max(.1,Math.round(t/6)/10);const q=amt(E.target);if(q)s[0]=Math.round(q)/1000}}
+  if(m.sp.length>=m.segs.length){m.end=n;beep(3);try{navigator.vibrate?.([300,120,300])}catch(e){}}else{beep(1);try{navigator.vibrate?.(30)}catch(e){}}}
+ cache();woRedraw()}
+const amt=v=>{const n=parseFloat(String(v||'').replace(/^\s*\d+\s*×\s*/,'').replace(',','.'));return n>0?n:0};
+function simSave(a){const m=a.sim;if(!m||!m.sp.length)return null;const segs=m.segs.slice(0,m.sp.length),tg={};for(const e of a.ex)if(e.id=='run'||HXS.includes(e.id))tg[e.id]=e.target;
+ const r={sig:m.segs.map(g=>g.id).join(','),segs:segs.map(g=>[g.id,g.s]),sp:m.sp.slice(),tot:m.sp.reduce((x,y)=>x+y,0),est:0};
+ let rt=0,rd=0;const st={};segs.forEach((g,j)=>{if(g.id=='run'){rt+=r.sp[j];rd+=amt(tg.run)}else (st[g.id]=st[g.id]||[]).push(r.sp[j])});
+ const ratios=[],est={};for(const id in st){const q=amt(tg[id]);if(!q)continue;const t=st[id].reduce((x,y)=>x+y,0)/st[id].length;est[id]=t*HXF[id][0]/q*1.15;ratios.push(est[id]/HXF[id][1])}
+ if(rd&&rt&&ratios.length){const rr=ratios.reduce((x,y)=>x+y,0)/ratios.length;let tot=rt/rd*1000*1.08*8+300;for(const id of HXS)tot+=est[id]??HXF[id][1]*rr;r.est=Math.round(tot)}
+ return r}
+function simLast(){for(let i=S.hist.length-1;i>=0;i--)if(S.hist[i].sim)return S.hist[i].sim;return null}
+function simRes(r,p){const pm={};if(p)p.segs.forEach((g,j)=>pm[g[0]+g[1]]=p.sp[j]);
+ const d=(a,b)=>{if(b==null)return '';const x=a-b;return '<i class="'+(x<=0?'up':'dn')+'">'+(x<=0?'−':'+')+mmss(Math.abs(x))+'</i>'};
+ return '<details class="simres" open><summary class="lbl">Parciales del simulacro'+(p?' · comparado con el anterior':'')+'</summary><ol>'+r.segs.map((g,j)=>'<li><span>'+esc(segName({id:g[0],s:g[1]}))+'</span><b>'+mmss(r.sp[j])+'</b>'+d(r.sp[j],pm[g[0]+g[1]])+'</li>').join('')+
+  '<li class="t"><span>Total</span><b>'+hms(r.tot)+'</b>'+(p&&p.sp.length==r.sp.length?d(r.tot,p.tot):'')+'</li></ol></details>'+
+  (r.est?'<div class="est"><span>Tiempo estimado de carrera completa</span><b>'+hms(r.est)+'</b><small>8 km y 8 estaciones · orientativo</small></div>':'')}
 
 // ===== PERFIL =====
 
@@ -1401,7 +1520,7 @@ $('mvreset').onclick=()=>{mvSet([]);renderMov()};
 const WU=(items,f)=>'<details class="warm"><summary>Calentamiento · 10 min</summary><ul>'+warm(items,f).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>';
 const R={hoy:renderHoy,plan:renderPlan,retos:renderRetos,mov:renderMov,perfil:renderPerfil};
 const TABS=['hoy','plan','retos','perfil'];let navOK=false,slideDir='';
-function show(v,noPush){const prev=view;if(navOK&&!noPush&&v!=prev)history.pushState({v},'');view=v;for(const s in R){const el=$('v-'+s);el.hidden=s!=v}
+function show(v,noPush){view=v;for(const s in R){const el=$('v-'+s);el.hidden=s!=v}
  const el=$('v-'+v);el.classList.remove('view','sl','sr');void el.offsetWidth;el.classList.add('view');if(slideDir)el.classList.add(slideDir);slideDir='';
  document.body.classList.toggle('on-hoy',v=='hoy');$('tophead').hidden=v!='hoy';
  const tv=v=='mov'?'hoy':v;document.querySelectorAll('nav.tabs button[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v==tv?'page':'false'));
@@ -1418,12 +1537,16 @@ function startToday(){if(S.active){openWorkout();return}if(view=='mov'){toast('M
 {let byBack=false,skipPop=0;const OV=['nf','sheet','wo','sum'];
  const mo=new MutationObserver(ms=>{for(const m of ms){const el=m.target,open=!el.hidden;if(open){if(history.state?.o!=el.id)history.pushState({o:el.id,v:view},'')}else if(!byBack&&history.state?.o==el.id){skipPop++;history.back()}}byBack=false});
  for(const id of OV)mo.observe($(id),{attributes:true,attributeFilter:['hidden']});
- addEventListener('popstate',e=>{if(skipPop){skipPop--;return}
+ addEventListener('popstate',e=>{if(skipPop){skipPop--;guard();return}
   const o=OV.find(id=>!$(id).hidden);
   if(o){if(o=='wo'){history.pushState({o:'wo',v:view},'');const b=$('woexit');if(b&&!b.dataset.sure)b.click();toast('Toca otra vez ✕ para salir sin guardar');return}
    if(o=='sum'){history.pushState({o:'sum',v:view},'');$('sumok')?.click();return}
-   byBack=true;if(o=='nf')nfClose();else $(o).hidden=true;return}
-  show(e.state?.v||'hoy',true)});}
+   byBack=true;if(o=='nf')nfClose();else $(o).hidden=true;guard();return}
+  if(view!='hoy'){show('hoy');guard();return}
+  if(Date.now()-exitT<2500){history.back();return}
+  exitT=Date.now();toast('Pulsa otra vez atrás para salir');guard()});
+ let exitT=0;function guard(){if(!history.state?.g&&!history.state?.o)history.pushState({g:1},'')}
+ document.addEventListener('pointerdown',()=>{if(Date.now()-exitT>2500)guard()},{capture:true,passive:true});}
 $('rankchip').onclick=()=>show('perfil');
 const GRR=['¡Grrr!','¡A entrenar!','¡Más fuerte!','¡Vamos!','¡Rawr!','¡Tengo hambre de series!'];
 $('pet').onclick=e=>{if(e.target.closest('.pb-more')){pg='prog';show('perfil');return}const b=e.target.closest('.pb-sh');if(!b)return;
@@ -1457,7 +1580,7 @@ function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(d
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de disciplinas','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título de la disciplina para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Carrera híbrida renovada: sesiones cortas, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['Funcional renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']},{v:9,d:'2026-12-18',items:['Las cuentas nuevas usan tu correo, y puedes recuperar la contraseña. Si entras con usuario, añade tu correo en Perfil › Ajustes','Política de privacidad y opción de borrar tu cuenta con todos tus datos, en Perfil › Ajustes','Hyrox pasa a llamarse Carrera híbrida y CrossFit pasa a ser Funcional. Los planes siguen igual']},{v:10,d:'2026-12-18',items:['Zarpa ya está en inglés y francés: cambia el idioma en Perfil › Ajustes o en la pantalla de entrar']}];
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de disciplinas','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título de la disciplina para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Carrera híbrida renovada: sesiones cortas, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['Funcional renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']},{v:9,d:'2026-12-18',items:['Las cuentas nuevas usan tu correo, y puedes recuperar la contraseña. Si entras con usuario, añade tu correo en Perfil › Ajustes','Política de privacidad y opción de borrar tu cuenta con todos tus datos, en Perfil › Ajustes','Hyrox pasa a llamarse Carrera híbrida y CrossFit pasa a ser Funcional. Los planes siguen igual']},{v:10,d:'2026-12-18',items:['Zarpa ya está en inglés y francés: cambia el idioma en Perfil › Ajustes o en la pantalla de entrar']},{v:11,d:'2026-12-18',items:['Modo competición: en Plan añade la fecha de tu prueba y el plan se ajusta solo a las semanas que quedan','Dobles: elige pareja en tu liga, sumad puntos juntos y completad el reto semanal de pareja','Simulacro con parciales: cronometra cada carrera y estación, compáralo con el anterior y mira tu tiempo estimado de carrera','El botón atrás te lleva a Hoy, y desde Hoy sales de la app pulsando dos veces']}];
 
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
