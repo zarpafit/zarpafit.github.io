@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="claude:search" content="App de entrenamiento con pantalla de hoy, rachas y una mascota que nace de un huevo y evoluciona con los puntos (de huevo a leyenda), planes desde cero de Hyrox, CrossFit y musculación, modo entreno en vivo con series, pesos y descanso automático, récords personales, calendario, gráficas de volumen y series por músculo, rutinas propias y retos semanales y mensuales con liga. Estampado de leopardo en grises y negros con acento rojo. Parecida a un registro de gimnasio tipo Hevy o Strong.">
+<meta name="claude:search" content="App de entrenamiento con pantalla de hoy, rachas y una mascota que nace de un huevo y evoluciona con los puntos (de huevo a leyenda), planes desde cero de carrera híbrida, entreno funcional, running y musculación, modo entreno en vivo con series, pesos y descanso automático, récords personales, calendario, gráficas de volumen y series por músculo, rutinas propias y retos semanales y mensuales con liga. Estampado de leopardo en grises y negros con acento rojo. Parecida a un registro de gimnasio tipo Hevy o Strong.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f4f4f4;--mut:#b5b5b5;--dim:#8c8c8c;--pan:rgba(14,14,14,.82);--pan2:rgba(32,32,32,.92);--line:#3a3a3a;--acc:#e11d2e;--acc2:#ff8a8f;--deep:#7a0d17;--ok:#e11d2e}
@@ -34,7 +34,7 @@ button:active{transform:scale(.96)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,46,.5)}50%{box-shadow:0 0 0 10px rgba(225,29,46,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-textarea,input[type=text],input[type=number],select{width:100%;font-size:16px;background:#161616;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea,input[type=text],input[type=number],input[type=email],input[type=password],select{width:100%;font-size:16px;background:#161616;border:1px solid var(--line);border-radius:10px;padding:10px}
 </style></head><body class="locked">
 <style>
 #claw{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 45%,#2a0a0e 0,#0a0a0a 65%);display:grid;place-items:center;overflow:hidden;animation:clawout .45s ease-in 1.35s forwards}
@@ -65,23 +65,26 @@ body.locked{overflow:hidden}
 #gate input{width:100%;font-size:16px;background:#161616;border:1px solid var(--line);border-radius:10px;padding:12px}
 #g-msg{min-height:1.4em;font-size:14px;color:var(--acc2);margin:0}
 #g-sw{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:40px}
+.linkb{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:40px;padding:0;font-size:14px;align-self:flex-start}
 </style>
 <div id="gate">
  <div class="gbox pan">
   <div class="logo">ZARPA<span>.</span></div>
   <h2 id="g-title">Entra en tu cuenta</h2>
   <form id="g-form" hidden novalidate>
-   <label class="lbl" for="g-user">Usuario</label>
-   <input id="g-user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="por ejemplo, marcos">
+   <label class="lbl" for="g-user" id="g-userl">Correo electrónico</label>
+   <input id="g-user" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tucorreo@ejemplo.com">
    <label class="lbl" for="g-pw">Contraseña</label>
    <input id="g-pw" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
-   <div id="g-pw2w" hidden><label class="lbl" for="g-pw2">Repite la contraseña</label><input id="g-pw2" type="password" autocomplete="new-password"></div>
-   <label class="chkl" style="margin:0"><input type="checkbox" id="g-rem" checked> Recordar usuario y contraseña en este móvil</label>
+   <div id="g-pw2w" hidden><label class="lbl" for="g-pw2">Repite la contraseña</label><input id="g-pw2" type="password" autocomplete="new-password"><label class="chkl" style="margin:10px 0 0"><input type="checkbox" id="g-ok"><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--acc2)">política de privacidad</a></span></label></div>
+   <label class="chkl" style="margin:0"><input type="checkbox" id="g-rem" checked><span>Recordar correo y contraseña en este móvil</span></label>
    <button class="btn" id="g-go" type="submit">Entrar</button>
+   <button id="g-fg" type="button" class="linkb">¿Has olvidado la contraseña?</button>
   </form>
   <p id="g-msg" role="status">Cargando…</p>
   <button id="g-sw" type="button">¿Primera vez? Crea tu cuenta</button>
   <p id="g-diag" class="dim" style="font-size:11px;margin:0"></p>
+  <a href="privacidad.html" target="_blank" rel="noopener" class="dim" style="font-size:13px">Política de privacidad</a>
  </div>
 </div>
 
@@ -195,7 +198,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
  <div id="m-plan">
   <div id="secs2" class="sectop"></div>
   <div class="hero pan">
-   <div class="hrow"><div><h2 id="secname">Hyrox</h2><div id="phase" class="mut"></div></div><div class="big"><span id="done">0</span><small id="tot"> / 72</small></div></div>
+   <div class="hrow"><div><h2 id="secname">Carrera híbrida</h2><div id="phase" class="mut"></div></div><div class="big"><span id="done">0</span><small id="tot"> / 72</small></div></div>
    <div id="weeks" aria-label="Semanas del plan"></div>
   </div>
   <div class="wh"><button class="nav" id="prev" aria-label="Semana anterior">‹</button><div><h2 id="wt">Semana 1</h2><div id="ws" class="mut"></div></div><button class="nav" id="nx" aria-label="Semana siguiente">›</button></div>
@@ -377,8 +380,13 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
  </div>
  <div class="prof pan"><h3>Cuenta y compartir</h3>
   <p class="mut" style="margin:0">Has entrado como <b id="whoami" style="color:var(--ink)"></b>. Cada persona ve solo sus entrenos; en tus ligas se comparten tu nombre, tus puntos y tus números de los retos. Para competir con amigos, crea una liga en Retos y pásales el código: solo verán la liga quienes lo tengan.</p>
+  <div id="acct"></div>
   <div class="acts"><button class="ghost" id="install" hidden>Instalar en la pantalla de inicio</button><button class="ghost" id="logout">Cerrar sesión</button></div>
   <p class="dim" id="iosins" hidden style="margin:0;font-size:13px">En iPhone: abre la app en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p>
+ </div>
+ <div class="prof pan"><h3>Privacidad</h3>
+  <p class="mut" style="margin:0">Tus datos solo se usan para que la app funcione. No hay anuncios y no se venden a nadie.</p>
+  <div class="acts"><a class="ghost" href="privacidad.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Política de privacidad</a><button class="ghost" id="delacc" style="color:#ff8a94;border-color:rgba(225,29,46,.5)">Borrar mi cuenta</button></div>
  </div>
  </div>
 </section>
@@ -459,7 +467,7 @@ nav.tabs button[aria-current=page] svg{color:var(--acc);transform:translateY(-1p
 .eh{display:grid;grid-template-columns:minmax(0,1fr) 64px 92px 40px;gap:6px;font-size:13px;color:var(--mut)}
 @media(max-width:420px){.er,.eh{grid-template-columns:minmax(0,1fr) 52px 78px 40px}}
 .chkl{display:flex;gap:10px;align-items:center;margin:10px 0;min-height:44px}
-.chkl input{width:22px;height:22px;accent-color:var(--acc)}
+.chkl input{width:22px!important;height:22px;flex:none;accent-color:var(--acc)}
 .secsel{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px}
 .secsel span{font-size:14px;color:var(--mut);font-weight:600;flex:none}
 .secsel select{flex:1;border:0;background:#1d1d1d;font-weight:700;font-size:17px;border-radius:10px;min-height:44px}
@@ -517,7 +525,7 @@ body:not(.on-hoy) main{padding-top:calc(env(safe-area-inset-top) + 6px)}
 .sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 12px}
 .sec-t h3{font-size:27px}
 .sec-t button{background:none;border:0;color:var(--acc2);font-weight:700;font-size:15px;min-height:36px}
-textarea,input[type=text],input[type=number],select{background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:12px}
+textarea,input[type=text],input[type=number],input[type=email],input[type=password],select{background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:12px}
 /* cabecera con leopardo solo en Hoy */
 #tophead{position:relative;margin:0 0 6px;padding:calc(env(safe-area-inset-top) + 16px) 0 22px;border-radius:0 0 34px 34px;overflow:hidden;background:linear-gradient(180deg,rgba(10,10,10,.55),rgba(10,10,10,.82) 70%,#0b0b0b),var(--leo);background-size:auto,360px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 #tophead::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(closest-side,rgba(225,29,46,.35),transparent);pointer-events:none}
@@ -661,9 +669,9 @@ bp:['Press banca','empuje'],dbp:['Press banca con mancuernas','empuje'],ibp:['Pr
 row:['Remo con mancuerna','tiron'],crow:['Remo en polea','tiron'],lat:['Jalón al pecho','tiron'],rr:['Remo en anillas','tiron'],pull:['Dominadas asistidas','tiron'],fp:['Face pull','tiron'],cu:['Curl de bíceps','tiron'],latp:['Jalón al pecho agarre prono','tiron'],csr:['Remo sentado agarre cerrado','tiron'],trow:['Remo en barra T','tiron'],cpo:['Pullover en polea alta con cuerda','tiron'],rpd:['Aperturas inversas en pec deck','tiron'],ccu:['Curl de bíceps en polea','tiron'],
 pl:['Plancha','core'],spl:['Plancha lateral','core'],db:['Dead bug','core'],bd:['Bird dog','core'],hol:['Hollow hold','core'],cr:['Crunch','core'],tt:['Rodillas al pecho colgado','core'],leg:['Elevaciones de piernas tumbado','core'],
 kbs:['Kettlebell swing','metcon'],wb:['Wall balls','metcon'],bur:['Burpees','metcon'],box:['Saltos al cajón','metcon'],ju:['Saltos a la comba','metcon'],thr:['Thrusters','metcon'],cln:['Power clean (técnica)','metcon'],wod:['WOD','metcon'],pp:['Push press','empuje'],ohs:['Sentadilla overhead','pierna'],hpc:['Hang power clean','metcon'],sdhp:['Peso muerto sumo con tirón alto','metcon'],ww:['Wall walk','core'],du:['Comba: práctica de dobles','metcon'],t2b:['Toes to bar (o rodillas al pecho)','core'],gs:['Sit-ups','core'],dbs:['Snatch con mancuerna','metcon'],dbl:['Zancadas con mancuernas','pierna'],
-run:['Carrera','cardio'],skp:['Skipping (rodillas arriba)','tecnica'],tal:['Talones al glúteo','tecnica'],pog:['Saltos de tobillo','tecnica'],brz:['Braceo de carrera','tecnica'],cad:['Pasos cortos y rápidos','tecnica'],prg:['Progresivos','tecnica'],wr:['Caminar y trotar','cardio'],rowe:['Remo (máquina)','cardio'],ski:['SkiErg','cardio'],bike:['Bici de aire','cardio'],
+run:['Carrera','cardio'],skp:['Skipping (rodillas arriba)','tecnica'],tal:['Talones al glúteo','tecnica'],pog:['Saltos de tobillo','tecnica'],brz:['Braceo de carrera','tecnica'],cad:['Pasos cortos y rápidos','tecnica'],prg:['Progresivos','tecnica'],wr:['Caminar y trotar','cardio'],rowe:['Remo (máquina)','cardio'],ski:['Ergómetro de esquí','cardio'],bike:['Bici de aire','cardio'],
 sp:['Empuje de trineo','hyrox'],sl:['Arrastre de trineo','hyrox'],fc:['Farmers carry','hyrox'],sbl:['Zancadas con sandbag','hyrox'],bbj:['Burpees con salto largo','hyrox']};
-const GN={pierna:'Pierna',empuje:'Empuje',tiron:'Tirón',core:'Core',metcon:'Metcon',cardio:'Cardio',hyrox:'Hyrox',tecnica:'Técnica de carrera'};
+const GN={pierna:'Pierna',empuje:'Empuje',tiron:'Tirón',core:'Core',metcon:'Metcon',cardio:'Cardio',hyrox:'Estaciones',tecnica:'Técnica de carrera'};
 const exName=id=>X[id]?.[0]||id;
 const NOVID=new Set(['wod','run','wr','rowe','ski','bike']);
 const ytUrl=id=>'https://www.youtube.com/results?search_query='+encodeURIComponent(exName(id)+' técnica correcta');
@@ -674,8 +682,8 @@ function syncCx(){for(const k of['edits','routines','xdays']){const j=JSON.strin
 const W={
  run:['5\' caminando rápido o trote muy suave','Balanceo de piernas: 10 por lado','Skipping suave: 2 × 20 m','Zancadas con giro de tronco: 6 por lado','3 progresivos de 15"'],
  lower:['5\' de bici o remo suave','Sentadillas sin peso: 10','Puente de glúteo: 10','Zancada lateral: 6 por lado','Movilidad de tobillo en la pared: 10 por lado'],
- upper:['5\' de remo o SkiErg suave','Círculos de brazos: 10 adelante y 10 atrás','Aperturas con goma: 15','Flexiones inclinadas: 8','Rotaciones de hombro con palo: 10'],
- hyrox:['5\' de remo o SkiErg suave','Sentadillas sin peso: 10','Gusanos (inchworm): 5','Empuje de trineo vacío: 2 × 10 m','Wall balls sin balón: 10'],
+ upper:['5\' de remo o ergómetro de esquí suave','Círculos de brazos: 10 adelante y 10 atrás','Aperturas con goma: 15','Flexiones inclinadas: 8','Rotaciones de hombro con palo: 10'],
+ hyrox:['5\' de remo o ergómetro de esquí suave','Sentadillas sin peso: 10','Gusanos (inchworm): 5','Empuje de trineo vacío: 2 × 10 m','Wall balls sin balón: 10'],
  core:['5\' de bici o remo suave','Gato-camello: 8','Puente de glúteo: 10','Rotaciones de tronco: 10 por lado','Plancha de rodillas: 20"'],
  metcon:['3 rondas suaves: 200 m de remo, 10 sentadillas, 5 gusanos','10 pases de hombro con palo','Técnica del movimiento principal sin peso o con barra vacía']};
 function focusOf(items){const c={};for(const [id] of items){const g=X[id]?.[1];c[g]=(c[g]||0)+1}
@@ -687,21 +695,21 @@ function warm(items,f){f=f||focusOf(items);const l=[...W[f]];const first=items.f
 // ===== PLANES =====
 const ORD=[[0,1,2],[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0]];
 const RUN=['','6 × (1\' trote + 2\' andar)','6 × (1\'30" trote + 1\'30" andar)','5 × (2\' trote + 1\'30" andar)','6 × (1\'30" trote + 1\'30" andar)','4 × (3\' trote + 1\' andar)','3 × (5\' trote + 1\' andar)','2 × (8\' trote + 2\' andar)','3 × (4\' trote + 1\' andar)','15\' de trote seguido','20\' de trote seguido','25\' suaves','20\' suaves','30\' suaves','30\' suaves + 4 × 20" más rápido','30\' suaves + 4 × 20" más rápido','20\' suaves','35-45\' suaves','4 × 1 km cómodo, 2\' andando','40\' suaves','25\' suaves','5 × 1 km cómodo, 2\' andando','45\' suaves','5 × 1 km cómodo, 2\' andando','30\' suaves'];
-const SIM={17:'Media Hyrox: 4 × (1 km + estaciones 1-4 a mitad)',18:'Media Hyrox: 4 × (1 km + estaciones 5-8 a mitad)',19:'6 × (1 km + estación a mitad)',20:'3 × (500 m + estación suave)',21:'8 × (1 km + estación a mitad)',22:'8 × (1 km + estación a mitad)',23:'Estaciones completas en 2 bloques de 4',24:'Hyrox completo a ritmo cómodo'};
-const HXEX=[[['core',[['pl',3,'20"'],['cr',3,'12'],['gb',3,'10']]],['remo',[['rowe',1,'6\' suave'],['fc',3,'20 m'],['spl',2,'15" por lado']]],['brazos',[['ipu',2,'6'],['crow',2,'10']]],['SkiErg',[['ski',3,'1\' suave'],['wb',2,'6']]]],
- [['core',[['pl',3,'30"'],['cr',3,'15'],['hol',3,'15"']]],['remo',[['rowe',2,'300 m'],['fc',3,'30 m']]],['brazos',[['pu',3,'6-8'],['crow',3,'10'],['fp',2,'12']]],['SkiErg',[['ski',3,'250 m'],['wb',2,'10']]]],
- [['burpees',[['bbj',3,'6'],['pl',3,'30"']]],['zancadas',[['sbl',2,'12 pasos'],['gb',2,'8 por pierna']]],['SkiErg',[['ski',3,'300 m'],['cr',3,'15']]],['wall balls',[['wb',3,'12'],['fc',2,'40 m']]]],
+const SIM={17:'Media carrera: 4 × (1 km + estaciones 1-4 a mitad)',18:'Media carrera: 4 × (1 km + estaciones 5-8 a mitad)',19:'6 × (1 km + estación a mitad)',20:'3 × (500 m + estación suave)',21:'8 × (1 km + estación a mitad)',22:'8 × (1 km + estación a mitad)',23:'Estaciones completas en 2 bloques de 4',24:'Carrera completa a ritmo cómodo'};
+const HXEX=[[['core',[['pl',3,'20"'],['cr',3,'12'],['gb',3,'10']]],['remo',[['rowe',1,'6\' suave'],['fc',3,'20 m'],['spl',2,'15" por lado']]],['brazos',[['ipu',2,'6'],['crow',2,'10']]],['ergómetro de esquí',[['ski',3,'1\' suave'],['wb',2,'6']]]],
+ [['core',[['pl',3,'30"'],['cr',3,'15'],['hol',3,'15"']]],['remo',[['rowe',2,'300 m'],['fc',3,'30 m']]],['brazos',[['pu',3,'6-8'],['crow',3,'10'],['fp',2,'12']]],['ergómetro de esquí',[['ski',3,'250 m'],['wb',2,'10']]]],
+ [['burpees',[['bbj',3,'6'],['pl',3,'30"']]],['zancadas',[['sbl',2,'12 pasos'],['gb',2,'8 por pierna']]],['ergómetro de esquí',[['ski',3,'300 m'],['cr',3,'15']]],['wall balls',[['wb',3,'12'],['fc',2,'40 m']]]],
  [['wall balls',[['wb',2,'20'],['pl',3,'40"']]],['remo',[['rowe',3,'300 m a ritmo de carrera'],['fc',2,'50 m']]],['burpees',[['bbj',3,'8'],['hol',3,'20"']]],['zancadas',[['sbl',2,'20 pasos'],['ski',2,'250 m']]]]];
 const SEC={
- hyrox:{n:'Hyrox',N:12,dl:[4,8],ph:[[1,4,'Aprender las estaciones'],[5,8,'Micro Hyrox'],[9,12,'Ritmo de carrera']],
+ hyrox:{n:'Carrera híbrida',N:12,dl:[4,8],ph:[[1,4,'Aprender las estaciones'],[5,8,'Micro híbrido'],[9,12,'Ritmo de carrera']],
   s(w,f,dl){const k=(w-1)%4,e=f==0,v=[0,0,0,0,0,1,1,1,0,2,2,3,3][w],R=[0,2,2,2,2,2,3,3,2,3,3,4,4][w],run=['150 m','200 m','300 m','400 m'][v]+(f==2&&k>=2&&!dl?' a ritmo de carrera':''),
    Q={ski:['150 m','200 m','300 m','400 m'],sp:['10 m (ligero)','10 m','15 m','20 m'],sl:['10 m (ligero)','10 m','15 m','20 m'],bbj:['4','5','8','10'],rowe:['150 m','200 m','300 m','400 m'],fc:['30 m (ligero)','40 m','60 m','80 m'],sbl:['8 pasos (ligero)','10 pasos','16 pasos','20 pasos'],wb:['8 (balón ligero)','10','15','20']},q=id=>[id,R,Q[id][v]],q1=id=>[id,1,Q[id][v]],
    note=v==0?'Ritmo suave, sin prisa. Descansa 2 minutos entre rondas o cuando lo necesites.':'Cada ronda seguida: carrera y estaciones sin parar. Descansa 1-2 minutos entre rondas.',
    st=w<=2?['ski','sp','rowe','wb']:w<=6||dl?['ski','sp','sl','rowe','fc','wb']:['ski','sp','sl','bbj','rowe','fc','sbl','wb'];
-   return[{k:'Micro Hyrox',t:'Estaciones 1 a 4',f:'hyrox',items:[['run',R,run],q('ski'),q('sp'),q('sl'),q('bbj')],note},
-    {k:'Micro Hyrox',t:'Estaciones 5 a 8',f:'hyrox',items:[['run',R,run],q('rowe'),q('fc'),q('sbl'),q('wb')],note},
+   return[{k:'Micro híbrido',t:'Estaciones 1 a 4',f:'hyrox',items:[['run',R,run],q('ski'),q('sp'),q('sl'),q('bbj')],note},
+    {k:'Micro híbrido',t:'Estaciones 5 a 8',f:'hyrox',items:[['run',R,run],q('rowe'),q('fc'),q('sbl'),q('wb')],note},
     {k:'Mini simulacro',t:st.length+' estaciones',f:'hyrox',items:[['run',st.length,run+' antes de cada estación'],...st.map(q1)],note:v==0?'Corre '+run+' suave y haz la estación. Descansa 1 minuto entre estaciones.':'Corre '+run+' y haz la estación, así '+st.length+' veces seguidas. Apunta el tiempo total.'}]}},
- crossfit:{n:'CrossFit',N:12,dl:[4,8],ph:[[1,4,'Fundamentos'],[5,8,'Construcción'],[9,12,'Intensidad']],
+ crossfit:{n:'Funcional',N:12,dl:[4,8],ph:[[1,4,'Fundamentos'],[5,8,'Construcción'],[9,12,'Intensidad']],
   s(w,f,dl){const i=w-1,O='8-4-2 subiendo peso (ola, 3 rondas)';
    const SA=[[['airsq',3,'10'],['ohp',3,'8 con barra vacía']],[['sq',3,'10'],['pp',3,'6 con barra vacía']],[['fsq',3,'8'],['ohp',3,'8']],[['airsq',2,'12'],['pu',2,'8']],
     [['fsq',4,'6'],['pp',4,'6']],[['bsq',4,'6'],['ohp',4,'5']],[['ohs',4,'5 con palo o barra vacía'],['pp',4,'5']],[['sq',3,'8'],['ohp',3,'6 ligero']],
@@ -744,9 +752,9 @@ const SEC={
     'Por tiempo (límite 15\'): 3 rondas de 400 m corriendo (o 500 m de remo), 15 KB swings y 10 toes to bar o rodillas al pecho',
     '30" de trabajo y 30" de descanso, 4 vueltas a: burpees, snatch alterno con mancuerna, comba y wall walk (o plancha)',
     'AMRAP 8\' suave: 10 cal de bici, 10 sit-ups y 5 saltos al cajón',
-    'EMOM 20\' rotando: remo, bici, SkiErg y 200 m corriendo. Calorías que puedas repetir todas las rondas',
+    'EMOM 20\' rotando: remo, bici, ergómetro de esquí y 200 m corriendo. Calorías que puedas repetir todas las rondas',
     '3 rondas por tiempo (límite 14\'): 60 saltos de comba, 15 dominadas asistidas y 15 flexiones',
-    'AMRAP 12\': 8 thrusters, 8 step-overs al cajón con mancuernas y 10 cal de SkiErg',
+    'AMRAP 12\': 8 thrusters, 8 step-overs al cajón con mancuernas y 10 cal de ergómetro de esquí',
     'Prueba final por tiempo (límite 20\'): 1.000 m de remo, 50 wall balls, 30 burpees y 1.000 m de remo'];
    const TA=['Sentadilla y empuje','Sentadilla y push press','Frontal y empuje','Descarga: sentadilla y flexiones','Frontal y push press','Sentadilla trasera y press','Overhead squat y push press','Descarga: goblet y press','Ola de sentadilla','Ola de frontal','Sentadilla pesada','Frontal y thrusters'];
    const TB=['Bisagra y tirón','Kettlebell y anillas','Peso muerto y dominadas','Descarga: bisagra','Peso muerto y dominadas','Técnica de cargada','Tirón alto y dominadas','Descarga: peso muerto','Ola de peso muerto','Cargadas','Peso muerto pesado','Complejo de cargada'];
@@ -1417,7 +1425,25 @@ const GRR=['¡Grrr!','¡A entrenar!','¡Más fuerte!','¡Vamos!','¡Rawr!','¡Te
 $('pet').onclick=e=>{if(e.target.closest('.pb-more')){pg='prog';show('perfil');return}const b=e.target.closest('.pb-sh');if(!b)return;
  b.classList.remove('jump');void b.offsetWidth;b.classList.add('jump');try{navigator.vibrate?.(20)}catch(x){}
  $('pet').querySelector('.bubble')?.remove();const u=document.createElement('span');u.className='bubble';u.textContent=sleepy()?'Zzz…':GRR[Math.floor(Math.random()*GRR.length)];$('pet').appendChild(u);setTimeout(()=>u.remove(),1600)};
-$('whoami').textContent=FB.username;
+$('whoami').textContent=FB.email||FB.username;
+function renderAcct(){const el=$('acct');if(!el)return;
+ if(FB.legacy)el.innerHTML='<div class="kc on" style="margin-top:10px;display:block"><b>Añade tu correo</b><p class="mut" style="margin:4px 0 8px">Entras con un usuario sin correo, así que no podrías recuperar la contraseña. Añade tu correo: te llegará un enlace y, al pulsarlo, entrarás con ese correo y la misma contraseña.</p><label class="lbl" for="ac-mail">Tu correo</label><input id="ac-mail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"><label class="lbl" for="ac-pw">Tu contraseña actual</label><input id="ac-pw" type="password" autocomplete="current-password"><div class="acts"><button class="btn" id="ac-go">Enviar enlace</button></div><p class="mut" id="ac-msg" role="status" style="margin:0"></p></div>';
+ else if(FB.email&&FB.verified===false)el.innerHTML='<p class="mut" style="margin:10px 0 0">Tu correo aún no está verificado. <button class="linkb" id="ac-ver">Reenviar el correo de verificación</button></p>';
+ else el.innerHTML=''}
+renderAcct();
+$('acct').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='ac-ver'){try{await FB.resendVerify();toast('Te hemos reenviado el correo de verificación')}catch(er){toast(FB.errText?FB.errText(er):'No se pudo')}return}
+ if(b.id=='ac-go'){const m=$('ac-msg');b.disabled=true;m.textContent='Enviando…';
+  try{await FB.setEmail($('ac-mail').value,$('ac-pw').value);m.textContent='Listo. Abre el enlace que te hemos enviado a '+$('ac-mail').value.trim()+' (mira también en spam). Después entra con ese correo.'}
+  catch(er){m.textContent=er.message&&er.code=='x'?er.message:(FB.errText?FB.errText(er):'No se pudo')}finally{b.disabled=false}}});
+$('delacc').onclick=()=>{if(!FB.deleteAccount){toast('No disponible');return}
+ nfOpen('<h3 id="nft">Borrar tu cuenta</h3><p class="mut" style="margin:0">Se borrarán para siempre tu cuenta, tus entrenos, tu historial, tus medidas, tu suplementación y tu sitio en las ligas. No se puede deshacer.</p><label class="lbl" for="dl-pw">Escribe tu contraseña</label><input id="dl-pw" type="password" autocomplete="current-password"><label class="lbl" for="dl-ok">Escribe BORRAR para confirmar</label><input id="dl-ok" type="text" autocapitalize="characters" autocomplete="off"><p class="mut" id="dl-msg" role="status" style="margin:6px 0 0"></p><div class="acts"><button class="ghost" data-dlno>Cancelar</button><button class="btn" data-dlgo style="background:#b3121f">Borrar para siempre</button></div>')};
+$('nf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dlno!=null){nfClose();return}
+ if(b.dataset.dlgo!=null){const m=$('dl-msg');if($('dl-ok').value.trim().toUpperCase()!='BORRAR'){m.textContent='Escribe BORRAR para confirmar.';return}
+  b.disabled=true;m.textContent='Borrando tus datos…';
+  try{await FB.deleteAccount($('dl-pw').value,(S.leagues||[]).map(l=>l.c).filter(Boolean));m.textContent='Cuenta borrada.';setTimeout(()=>location.reload(),800)}
+  catch(er){m.textContent=FB.errText?FB.errText(er):'No se pudo';b.disabled=false}}});
 $('logout').onclick=()=>{if(confirm('¿Cerrar sesión en este dispositivo?'))FB.logout()};
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('iosins').hidden=false;
 if(window.__installEvt)$('install').hidden=false;
@@ -1427,7 +1453,7 @@ function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(d
 syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de Hyrox, CrossFit…','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título (HYROX ▾) para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Hyrox renovado: sesiones cortas tipo micro Hyrox, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['CrossFit renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']}];
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de disciplinas','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título de la disciplina para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Carrera híbrida renovada: sesiones cortas, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['Funcional renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']},{v:9,d:'2026-12-18',items:['Las cuentas nuevas usan tu correo, y puedes recuperar la contraseña. Si entras con usuario, añade tu correo en Perfil › Ajustes','Política de privacidad y opción de borrar tu cuenta con todos tus datos, en Perfil › Ajustes','Hyrox pasa a llamarse Carrera híbrida y CrossFit pasa a ser Funcional. Los planes siguen igual']}];
 
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}

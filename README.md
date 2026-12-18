@@ -1,6 +1,6 @@
 # Zarpa
 
-App de entrenamiento (Hyrox, CrossFit y musculación) instalable en la pantalla de inicio.
+App de entrenamiento (carrera híbrida, funcional, running y musculación) instalable en la pantalla de inicio.
 Web estática en GitHub Pages, con Firebase Authentication (usuario y contraseña) y Firestore.
 
 ## Archivos
@@ -14,5 +14,7 @@ Web estática en GitHub Pages, con Firebase Authentication (usuario y contraseñ
 - `users/{uid}/items/{id}`: entrenos y ajustes de cada persona (solo los ve su dueño).
 - `board/{uid}`: nombre, puntos y retos para la liga (lo leen todos los que han entrado).
 
-El usuario se guarda en Firebase como `usuario@entreno-hyrox.app` (un correo ficticio), así que
-la contraseña no se puede recuperar por correo: si alguien la olvida, se cambia desde la consola de Firebase.
+Las cuentas nuevas usan un correo real (verificación y recuperación de contraseña por correo).
+Las cuentas antiguas sin correo (`usuario@entreno-hyrox.app`) siguen entrando con su usuario y pueden
+añadir su correo desde Perfil › Ajustes. Desde ahí también se puede borrar la cuenta con todos sus datos.
+Política de privacidad: `privacidad.html`.
