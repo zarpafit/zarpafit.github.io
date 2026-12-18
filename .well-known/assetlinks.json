@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.zarpafit.app",
+    "sha256_cert_fingerprints": ["CD:8D:70:87:B0:93:5E:5B:69:4C:C9:39:28:D2:90:42:C4:BC:68:C4:64:27:12:49:15:AC:D9:CD:8A:C5:3B:D7"]
+  }
+}]
