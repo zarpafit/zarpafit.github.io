@@ -380,6 +380,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
  <div class="prof pan">
   <label for="nm" class="lbl">Tu nombre en la liga y los retos</label>
   <input id="nm" type="text" maxlength="24" placeholder="Por ejemplo, Laura">
+  <label class="chkl" style="margin:6px 0 0"><input type="checkbox" id="wakechk"><span>Mantener la pantalla encendida mientras entreno</span></label>
   <label for="rest" class="lbl">Descanso entre series</label>
   <select id="rest"><option value="45">45 segundos</option><option value="60">1 minuto</option><option value="90">1 min 30 s</option><option value="120">2 minutos</option><option value="180">3 minutos</option></select>
   <div class="acts"><button class="btn" id="savenm">Guardar</button></div>
@@ -1213,7 +1214,7 @@ function openWorkout(){const a=S.active;if(!a)return;
   '<div class="exbtns">'+(e.id=='wod'?'':'<button class="ghost small addset">+ Serie</button>'+(e.sets.length>1?'<button class="ghost small delset" aria-label="Quitar una serie">− Serie</button>':''))+'<button class="ghost small delex">Quitar ejercicio</button>'+(tmode(e.id)&&!a.lap&&!(TMR&&TMR.ei==ei)?'<button class="ghost small" data-tmro>⏱ '+(tmode(e.id)=='down'?'Temporizador':'Cronómetro')+'</button>':'')+'</div>'+tmrHtml(ei)+'</article>'}).join('')+'<button class="woadd" id="woadd">+ Añadir ejercicio</button><div class="wobot"><button class="btn" id="wofin">Terminar entreno</button></div></div>';
  woTick();clearInterval(clockT);clockT=setInterval(woTick,1000);wakeOn();
 }
-let WL=null;async function wakeOn(){try{if('wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
+let WL=null;const wakePref=()=>localStorage.getItem('zarpa-wake')!='0';async function wakeOn(){try{if(wakePref()&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
 function wakeOff(){try{WL?.release()}catch(e){}WL=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&S.active&&!$('wo').hidden)wakeOn()});
 function woTick(){const a=S.active;if(!a||!$('clock'))return;const s=Math.floor((Date.now()-a.start)/1000);$('clock').textContent=(s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60);
@@ -1721,6 +1722,7 @@ function openDino(){const r=rankOf(xpTotal()),t=Math.max(3,r.t);
  $('sh').innerHTML='<h3>Elige tu dinosaurio</h3><p class="mut" style="margin:0 0 10px">Cambia su aspecto cuando quieras. Tu nivel no cambia.</p><div class="dpick">'+DSKIN.map((d,i)=>'<button type="button" data-dn="'+i+'" aria-pressed="'+((S.dino|0)==i)+'">'+shield(t,d[0],false,false,i)+'<span>'+esc(d[0])+'</span></button>').join('')+'</div>';$('sheet').hidden=false}
 $('dinob').onclick=openDino;
 $('sh').addEventListener('click',e=>{const b=e.target.closest('[data-dn]');if(!b)return;S.dino=+b.dataset.dn;saveMeta('dino');pushBoard();$('sh').querySelectorAll('[data-dn]').forEach(x=>x.setAttribute('aria-pressed',x==b));renderAll();toast('¡Dinosaurio cambiado!')});
+$('wakechk').checked=wakePref();$('wakechk').onchange=e=>{localStorage.setItem('zarpa-wake',e.target.checked?'1':'0');if(!e.target.checked)wakeOff();toast(e.target.checked?'La pantalla se quedará encendida al entrenar':'La pantalla se apagará como siempre')};
 function welcome(){if(!localStorage.getItem('zarpa-tut')&&!S.active&&$('wo').hidden){localStorage.setItem('zarpa-tut','1');const nv0=S.nv||0,top0=NEWS[NEWS.length-1].v,pn=pendingNews(nv0),u0=S.lastOpen||S.hist.length;S.nv=top0;S.lastOpen=today();S.pk=rankOf(xpTotal()).i;cache();startTour(TUT,u0&&pn.length?()=>dinoNews(pn):null);return}const t=today(),last=S.lastOpen,nv=S.nv||0,top=NEWS[NEWS.length-1].v,rk=rankOf(xpTotal()),pk=S.pk??rk.i;S.pk=rk.i;
  if(rk.i<pk&&!S.active){S.lastOpen=t;cache();const n=pk-rk.i;
   nfOpen('<div style="width:110px;height:110px;margin:0 auto">'+shield(rk.t,rk.name,false,true).replace('class="shield"','style="width:110px;height:110px"')+'</div><h3 id="nft">Tu mascota ha retrocedido</h3><p class="mut">Llevas '+daysIdle()+' días sin entrenar y ha bajado '+(n==1?'un nivel':n+' niveles')+': ahora es <b style="color:var(--ink)">'+esc(rk.name)+'</b>. Cada 10 días sin entrenar baja otro. ¡Entrena para recuperarla!</p><div class="acts"><button class="btn" data-nx>¡Voy a entrenar!</button></div>');return}
