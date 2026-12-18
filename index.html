@@ -880,7 +880,7 @@ const SEC={
 const phOf=(sec,w)=>SEC[sec].ph.findIndex(p=>w>=p[0]&&w<=p[1]);
 const ord=w=>ORD[(w-1)%6];
 const nD=sec=>SEC[sec].D||3,ordS=(sec,w)=>SEC[sec].D?[...Array(SEC[sec].D).keys()]:ord(w);
-const plan=(sec,w)=>{const c=SEC[sec],f=phOf(sec,w);return c.s(w,f,c.dl.includes(w))};
+const plan=(sec,w,cc=curComp(sec))=>{const c=SEC[sec],b=cc?compBase(cc,w):w,f=phOf(sec,b);return c.s(b,f,c.dl.includes(b))};
 
 
 // ===== MÚSCULOS =====
@@ -955,7 +955,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('hyrox-log-v1')||'{}');for(const k in old)if(!S.log[k])S.log[k]=old[k]}catch(e){}
 S.hist=S.hist||[];S.rest=S.rest||90;
 const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
-const lk=(sec,w,t)=>({hyrox:'hx_',crossfit:'cf_',muscu:'mb_',run:'rn_'}[sec]||'')+'w'+w+'d'+t;
+const lk=(sec,w,t,cc=curComp(sec))=>({hyrox:'hx_',crossfit:'cf_',muscu:'mb_',run:'rn_'}[sec]||'')+'w'+w+'d'+t+(cc?'k'+cc.id:'');
 const secOfKey=k=>k.startsWith('cf_')?'crossfit':/^m[ub]_/.test(k)?'muscu':k.startsWith('rn_')?'run':'hyrox';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -979,11 +979,12 @@ const monday=day=>day-(parts(day).wd+6)%7;
 const WP=()=>{const [y,w]=isoWeek(todayN());return'W'+y+'-'+w},MP=()=>{const p=parts(todayN());return'M'+p.y+'-'+p.m};
 
 // ===== DATOS DERIVADOS =====
-function itemsOf(sec,w,t,base){const e=S.edits[sec+':'+lk(sec,w,t)];if(e)return e;const sw=S.swaps[sec]||{};return base.map(([id,s,r])=>[sw[id]||id,s,r])}
+function itemsOf(sec,w,t,base,cc=curComp(sec)){const e=S.edits[sec+':'+lk(sec,w,t,cc)];if(e)return e;const sw=S.swaps[sec]||{};return base.map(([id,s,r])=>[sw[id]||id,s,r])}
 const isEdited=(sec,w,t)=>!!S.edits[sec+':'+lk(sec,w,t)];
 const exLine=([id,s,r])=>'<li><b>'+gIcon(id)+esc(exName(id))+ytBtn(id)+'</b><span>'+esc(id=='wod'||s==1?r:s+' × '+r)+'</span></li>';
 const nSets=s=>Math.max(1,Math.min(10,parseInt(String(s))||1));
-function sessionItems(k){const sec=secOfKey(k),m=k.match(/w(\d+)d(\d)/);if(!m)return[];const w=+m[1],t=+m[2];if(w>SEC[sec].N)return[];return itemsOf(sec,w,t,plan(sec,w)[t]?.items||[])}
+function keyComp(k){const m=String(k).match(/w(\d+)d(\d)(?:k(\w+))?/);if(!m)return null;return{w:+m[1],t:+m[2],cc:m[3]?(S.comps||[]).find(c=>c.id==m[3])||false:null}}
+function sessionItems(k){const sec=secOfKey(k),m=keyComp(k);if(!m||m.cc===false)return[];const {w,t,cc}=m;if(!cc&&w>SEC[sec].N)return[];return itemsOf(sec,w,t,plan(sec,w,cc)[t]?.items||[],cc)}
 // lista de días entrenados con las series por músculo
 function trainings(){const out=[],seen=new Set();
  for(const h of S.hist){out.push({at:h.at,sets:h.ex.map(e=>[e.id,e.sets.filter(s=>s[2]).length])});if(h.ref)seen.add(h.ref)}
@@ -1027,12 +1028,12 @@ function renderTop(){const xp=xpTotal(),r=rankOf(xp),h=new Date().getHours();
 
 // ===== HOY =====
 function secButtons(id){$(id).innerHTML=secTitle(id=='secs3'?'mov':S.sec)}
-function setSec(v){if(!SEC[v])return;S.sec=v;cache();const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N;R[view]()}
+function setSec(v){if(!SEC[v])return;S.sec=v;cache();const nu=nextUp(S.sec);cur=nu?nu[0]:NW(S.sec);R[view]()}
 for(const id of['secs2','secs3'])$(id).addEventListener('change',e=>{if(!e.target.matches('[data-sec]'))return;const v=e.target.value;if(v=='mov'){show('mov');return}if(view=='mov'){view='hoy';setSec(v);show('hoy')}else setSec(v)});
 function renderPet(){const xp=xpTotal(),r=rankOf(xp),zz=sleepy(),p=r.i<20?(xp-r.lo)/(r.hi-r.lo)*100:100,nx=r.i<20?rankOf(r.hi):null;
  $('pet').innerHTML='<button class="pb-sh" type="button" aria-label="Tu mascota, tócala">'+shield(r.t,r.name,false,zz)+'</button><div class="pb-i"><div class="bub">'+esc(zz?'Zzz… Estoy dormido. ¡Entrena para despertarme!':FRASES[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)%FRASES.length])+'</div><b>'+esc(r.name)+'</b><div class="bar"><i data-w="'+p+'%"></i></div><small>'+(zz?(()=>{const n=DECAY-daysIdle()%DECAY;return 'Está dormida. Si no entrenas en '+n+(n==1?' día':' días')+', bajará un nivel'})():nx?(nx.t>r.t?'Le faltan '+(r.hi-xp)+' puntos para evolucionar a '+esc(TIERS[nx.t][0]):'Le faltan '+(r.hi-xp)+' puntos para '+esc(nx.name)):'Ha llegado a su última evolución')+'</small></div>';growBars($('pet'))}
-function secTotals(sec){const c=SEC[sec],wb=[];for(let w=1;w<=c.N;w++){let n=0;for(let t=0;t<nD(sec);t++)if(S.log[lk(sec,w,t)]?.done)n++;wb.push(n)}return wb}
-function nextUp(sec){const c=SEC[sec],cp=compNow(sec),w0=cp?cp.w:1;for(let w=w0;w<=c.N;w++)for(let p=0;p<nD(sec);p++){const t=ordS(sec,w)[p];if(!S.log[lk(sec,w,t)]?.done)return[w,p,t]}return cp?[cp.w,0,ordS(sec,cp.w)[0]]:null}
+function secTotals(sec){const wb=[];for(let w=1;w<=NW(sec);w++){let n=0;for(let t=0;t<nD(sec);t++)if(S.log[lk(sec,w,t)]?.done)n++;wb.push(n)}return wb}
+function nextUp(sec){const cp=compNow(sec),w0=cp?cp.w:1;for(let w=w0;w<=NW(sec);w++)for(let p=0;p<nD(sec);p++){const t=ordS(sec,w)[p];if(!S.log[lk(sec,w,t)]?.done)return[w,p,t]}return cp?[cp.w,0,ordS(sec,cp.w)[0]]:null}
 
 // ===== REDISEÑO: iconos, ilustraciones, selector de disciplina =====
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 001.5.9l11.4-7.2a1 1 0 000-1.7L8.5 3.9A1 1 0 007 4.8z"/></svg>';
@@ -1076,15 +1077,15 @@ function renderPlan(){
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
  $('m-plan').hidden=mode!='plan';$('m-rut').hidden=mode!='rut';
  if(mode=='rut'){renderRut();return}
- const sec=S.sec,c=SEC[sec],f=phOf(sec,cur),dl=c.dl.includes(cur),wb=secTotals(sec),n=wb.reduce((a,b)=>a+b,0);
+ const sec=S.sec,c=SEC[sec],cc=curComp(sec),NN=NW(sec),bw=cc?compBase(cc,cur):cur,f=phOf(sec,bw),dl=c.dl.includes(bw),wb=secTotals(sec),n=wb.reduce((a,b)=>a+b,0);
  secButtons('secs2');
- $('secname').textContent=c.n+' desde cero';$('phase').textContent=c.N+' semanas · '+nD(sec)+' días por semana';
- $('done').textContent=n;$('tot').textContent=' / '+c.N*nD(sec);$('compbox').innerHTML=compHtml(sec);
- $('weeks').style.gridTemplateColumns='repeat('+(c.N>12&&innerWidth<640?12:c.N)+',minmax(0,1fr))';
- const cpw=compNow(sec)?.w;$('weeks').innerHTML=wb.map((v,i)=>{const w=i+1;return '<button class="'+(c.dl.includes(w)?'dl ':'')+(w==cpw?'cw ':'')+(w==cur?'sel':'')+'" data-w="'+w+'" aria-label="Semana '+w+', '+v+' de '+nD(sec)+' hechas"><i data-dim="height" data-w="'+(v/nD(sec)*100)+'%" style="height:0"></i><span>'+w+'</span></button>'}).join('');
+ $('secname').textContent=c.n+' desde cero';$('phase').textContent=NN+' semanas · '+nD(sec)+' días por semana';
+ $('done').textContent=n;$('tot').textContent=' / '+NN*nD(sec);$('compbox').innerHTML=compHtml(sec);
+ $('weeks').style.gridTemplateColumns='repeat('+Math.min(NN,12)+',minmax(0,1fr))';
+ const cpw=compNow(sec)?.w;$('weeks').innerHTML=wb.map((v,i)=>{const w=i+1;return '<button class="'+(c.dl.includes(cc?compBase(cc,w):w)?'dl ':'')+(w==cpw?'cw ':'')+(w==cur?'sel':'')+'" data-w="'+w+'" aria-label="Semana '+w+', '+v+' de '+nD(sec)+' hechas"><i data-dim="height" data-w="'+(v/nD(sec)*100)+'%" style="height:0"></i><span>'+w+'</span></button>'}).join('');
  growBars($('weeks'));
- $('wt').textContent='Semana '+cur+(dl?' · descarga':'');$('ws').textContent=c.ph[f][2]+' · semanas '+c.ph[f][0]+'-'+c.ph[f][1];
- $('prev').disabled=cur==1;$('nx').disabled=cur==c.N;
+ $('wt').textContent='Semana '+cur+(dl?' · descarga':'');if(cc){const m0=compSpan(cc).m0+(cur-1)*7,o={day:'numeric',month:'short'};$('ws').textContent=c.ph[f][2]+' · '+fmt(dayStr(m0),o)+' - '+fmt(dayStr(m0+6),o)}else $('ws').textContent=c.ph[f][2]+' · semanas '+c.ph[f][0]+'-'+c.ph[f][1];
+ $('prev').disabled=cur==1;$('nx').disabled=cur==NN;
  const pl=plan(sec,cur);
  $('cards').innerHTML=ordS(sec,cur).map((t,i)=>{const s=pl[t],k=lk(sec,cur,t),r=S.log[k]||{},items=itemsOf(sec,cur,t,s.items);
   return '<article class="card pan'+(r.done?' done':'')+'" data-k="'+k+'" data-t="'+t+'"><div class="ch"><span class="tag">Día '+(i+1)+' · '+esc(s.k)+'</span>'+(r.done?'<span class="badge-ok">✓ Hecha'+(r.at?' · '+esc(fmt(r.at,{day:'numeric',month:'short'})):'')+'</span>':'')+'</div>'+
@@ -1093,11 +1094,11 @@ function renderPlan(){
   (r.rpe||r.note?'<div class="meta">'+(r.rpe?'Esfuerzo '+r.rpe+'/10':'')+(r.rpe&&r.note?' · ':'')+(r.note?esc(r.note):'')+'</div>':'')+'<div class="acts"><button class="ghost small edit">Editar</button><button class="ghost small chk">'+(r.done?'Desmarcar':'Ya la hice')+'</button>'+(isEdited(sec,cur,t)?'<span class="edited">Editada</span>':'')+'</div></details>'+
   '<div class="acts"><button class="btn" data-start="'+k+'">'+(r.done?'Repetir':'Empezar')+'</button></div></article>'}).join('');
  $('cards').insertAdjacentHTML('beforeend',xlist(sec,cur).map((d,j)=>'<article class="card pan xcard'+(d.done?' done':'')+'" data-x="'+esc(d.id)+'"><div class="ch"><span class="tag">Día extra '+(j+1)+'</span>'+(d.done?'<span class="badge-ok">✓ Hecha'+(d.at?' · '+esc(fmt(d.at,{day:'numeric',month:'short'})):'')+'</span>':'')+'</div><h3>'+esc(d.name)+'</h3><details class="cdet"><summary>'+d.items.length+' ejercicios · ver detalles</summary>'+WU(d.items)+'<ul class="ex">'+d.items.map(exLine).join('')+'</ul><div class="acts"><button class="ghost small edit">Editar</button><button class="ghost small chk">'+(d.done?'Desmarcar':'Ya la hice')+'</button></div></details><div class="acts"><button class="btn" data-xs>'+(d.done?'Repetir':'Empezar')+'</button></div></article>').join('')+'<button class="addday" id="addday">+ Añadir día de entreno a la semana '+cur+'</button>');
- const done=[];for(let w=1;w<=c.N;w++)for(const t of ordS(sec,w)){const r=S.log[lk(sec,w,t)];if(r?.done)done.push(r)}
+ const done=[];for(let w=1;w<=NN;w++)for(const t of ordS(sec,w)){const r=S.log[lk(sec,w,t)];if(r?.done)done.push(r)}
  const last=done.slice(-3),a=$('alert');
  if(last.length==3&&last.every(r=>(r.rpe|0)>=8)){a.hidden=false;a.textContent='Tus tres últimas sesiones fueron a esfuerzo 8 o más. Repite esta semana antes de avanzar.'}else a.hidden=true;
 }
-function goWeek(w){cur=Math.min(SEC[S.sec].N,Math.max(1,w));renderPlan()}
+function goWeek(w){cur=Math.min(NW(S.sec),Math.max(1,w));renderPlan()}
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;renderPlan()}});
 
 $('prev').onclick=()=>goWeek(cur-1);$('nx').onclick=()=>goWeek(cur+1);
@@ -1148,7 +1149,7 @@ function openEditor(kind,o){
   (kind=='plan'?'<p class="mut" style="margin:0 0 8px">'+esc(title)+' · semana '+cur+'</p>':'<label class="lbl" for="rname">Nombre</label><input id="rname" type="text" maxlength="40" placeholder="'+(kind=='xday'?'Por ejemplo, Carrera suave':'Por ejemplo, Pierna del martes')+'" value="'+esc(title)+'">')+
   '<div class="eh" style="margin-top:10px"><span>Ejercicio</span><span>Series</span><span>Reps / tiempo</span><span></span></div><div id="erows">'+ED.items.map(edRow).join('')+'</div>'+
   '<div class="acts" style="margin-top:8px"><button class="ghost" id="addr">+ Añadir ejercicio</button><button class="ghost" id="newx">+ Crear ejercicio nuevo</button></div><div id="newxbox"></div>'+
-  (kind=='xday'&&!o.id?'<label class="chkl"><input type="checkbox" id="allw"> Añadir este día también en las semanas siguientes ('+(cur<SEC[S.sec].N?(cur+1)+' a '+SEC[S.sec].N:'no quedan más')+')</label>':'')+
+  (kind=='xday'&&!o.id?'<label class="chkl"><input type="checkbox" id="allw"> Añadir este día también en las semanas siguientes ('+(cur<NW(S.sec)?(cur+1)+' a '+NW(S.sec):'no quedan más')+')</label>':'')+
   (kind=='plan'?'<label class="chkl"><input type="checkbox" id="glob"> Cambiar estos ejercicios en todo el plan de '+SEC[S.sec].n+'</label>':'')+
   '<div class="acts" style="margin-top:12px"><button class="btn" id="edsave">Guardar</button>'+(kind=='plan'&&(isEdited(S.sec,cur,o.t)||Object.keys(S.swaps[S.sec]||{}).length)?'<button class="ghost" id="edreset">Volver al original</button>':'')+(kind=='libre'&&o.id?'<button class="ghost" id="eddel">Borrar rutina</button>':'')+(kind=='xday'&&o.id?'<button class="ghost" id="eddel">Quitar este día</button>':'')+'<button class="ghost" id="edx">Cancelar</button></div><p id="edmsg" class="mut"></p>';
  $('sheet').hidden=false;
@@ -1174,7 +1175,7 @@ $('sheet').addEventListener('click',e=>{
    S.edits[key]=items;saveMeta('edits');$('sheet').hidden=true;renderPlan()}
   else if(ED.kind=='xday'){const name=$('rname').value.trim();if(!name){$('edmsg').textContent='Ponle un nombre al día.';return}
    if(ED.o.id){const d=xfind(ED.o.id)[1];if(d){d.name=name;d.items=items}}
-   else{const N=SEC[S.sec].N,to=$('allw')?.checked?N:cur,b=Date.now().toString(36);for(let w=cur;w<=to;w++){const k=xk(S.sec,w);S.xdays[k]=[...(S.xdays[k]||[]),{id:b+'-'+w,name,items:items.map(x=>[...x]),done:false,at:''}]}}
+   else{const N=NW(S.sec),to=$('allw')?.checked?N:cur,b=Date.now().toString(36);for(let w=cur;w<=to;w++){const k=xk(S.sec,w);S.xdays[k]=[...(S.xdays[k]||[]),{id:b+'-'+w,name,items:items.map(x=>[...x]),done:false,at:''}]}}
    saveMeta('xdays');$('sheet').hidden=true;renderPlan();toast(ED.o.id?'Día guardado':'Día añadido')}
   else{const name=$('rname').value.trim();if(!name){$('edmsg').textContent='Ponle un nombre a la rutina.';return}
    if(ED.o.id){const r=S.routines.find(x=>x.id==ED.o.id);r.name=name;r.items=items}else S.routines.push({id:Date.now().toString(36),name,items});
@@ -1192,10 +1193,10 @@ const HXW={sp:[152,102,5],sl:[103,78,5],fc:[24,16,2],sbl:[20,10,2],wb:[6,4,1]},H
 function hxKg(id,w){const o=HXW[id];if(!o)return '';const v=o[S.body?.sex=='m'?1:0]*(HXK[w]||1),st=o[2];return id=='wb'?Math.max(3,Math.round(v)):Math.max(st,Math.round(v/st)*st)}
 function buildWorkout(name,items,ref,sec,f){
  const ex=items.map(exEntry);
- if(sec=='hyrox'){const w=+(String(ref).match(/w(\d+)d/)||[])[1]||12;for(const e of ex){const kg=hxKg(e.id,w);if(kg)e.sets.forEach(s=>{if(s[0]===''||s[0]==null)s[0]=kg});const q=parseFloat(String(e.target).replace(/^\s*\d+\s*×\s*/,''));if(isCd(e.id)&&q)e.sets.forEach(s=>{s[0]=Math.round(q)/1000;s[1]=''});else if(!e.wt&&!isIso(e.id)&&q)e.sets.forEach(s=>{if(s[1]===''||s[1]==null)s[1]=q})}}
+ if(sec=='hyrox'){const m=keyComp(ref),w=m?(m.cc?compBase(m.cc,m.w):m.w):12;for(const e of ex){const kg=hxKg(e.id,w);if(kg)e.sets.forEach(s=>{if(s[0]===''||s[0]==null)s[0]=kg});const q=parseFloat(String(e.target).replace(/^\s*\d+\s*×\s*/,''));if(isCd(e.id)&&q)e.sets.forEach(s=>{s[0]=Math.round(q)/1000;s[1]=''});else if(!e.wt&&!isIso(e.id)&&q)e.sets.forEach(s=>{if(s[1]===''||s[1]==null)s[1]=q})}}
  S.active={name,ref,sec,start:Date.now(),warm:warm(items,f),wdone:[],ex,lap:sec=='hyrox'?Date.now():0};cache();openWorkout();
 }
-function startPlan(k){const sec=secOfKey(k),m=k.match(/w(\d+)d(\d)/),w=+m[1],t=+m[2],s=plan(sec,w)[t];buildWorkout(s.t,itemsOf(sec,w,t,s.items),'p:'+k,sec,s.f)}
+function startPlan(k){const sec=secOfKey(k),m=keyComp(k),w=m.w,t=m.t,cc=m.cc||null,s=plan(sec,w,cc)[t];buildWorkout(s.t,itemsOf(sec,w,t,s.items,cc),'p:'+k,sec,s.f)}
 function startRoutine(id){const r=S.routines.find(x=>x.id==id);if(r)buildWorkout(r.name,r.items,'r:'+id,'libre')}
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function woProgress(){const a=S.active;let d=0,n=0;for(const e of a.ex)for(const s of e.sets){n++;if(s[2])d++}return[d,n]}
@@ -1435,17 +1436,18 @@ for(const box of['chw','chm'])$(box).addEventListener('click',e=>{const b=e.targ
 
 // ===== COMPETICIONES =====
 function compsOf(sec){return (S.comps||[]).filter(c=>c.sec==sec).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-function compNow(sec){const t=today(),l=compsOf(sec),i=l.findIndex(c=>c.d>=t);if(i<0||!SEC[sec])return null;const c=l[i],prev=i>0?l[i-1].d:'';
- let st=c.s||t;if(prev&&prev>=st)st=dayStr(dayOfStr(prev)+1);if(st>t)st=t;
- const N=SEC[sec].N,w0=c.lv=='med'?Math.min(5,N):1,span=N-w0+1,m0=monday(dayOfStr(st)),mr=monday(dayOfStr(c.d)),mt=monday(todayN()),
-  T=Math.round((mr-m0)/7)+1,k=Math.round((mt-m0)/7),left=Math.round((mr-mt)/7);
- const w=T>=span?Math.max(w0,N-left):Math.min(N,w0+(T<=1?span-1:Math.round(k*(span-1)/(T-1))));
- return{c,w,days:dayOfStr(c.d)-todayN(),left,race:left==0}}
+function compSpan(c){const l=compsOf(c.sec),i=l.findIndex(x=>x.id==c.id),prev=i>0?l[i-1].d:'';let st=c.s||c.d;if(prev&&prev>=st)st=dayStr(dayOfStr(prev)+1);if(st>c.d)st=c.d;
+ const N=SEC[c.sec].N,w0=c.lv=='med'?Math.min(5,N):1,m0=monday(dayOfStr(st)),mr=monday(dayOfStr(c.d));return{T:Math.round((mr-m0)/7)+1,m0,w0,N}}
+function compBase(c,i){const {T,w0,N}=compSpan(c),span=N-w0+1;if(T<=1)return N;return T>=span?Math.min(N,w0-1+Math.max(1,Math.ceil(i*span/T))):Math.round(w0+(i-1)*(span-1)/(T-1))}
+let CCM={};function curComp(sec){if(CCM.a!==S.comps||CCM.d!==today())CCM={a:S.comps,d:today(),m:{}};if(!(sec in CCM.m))CCM.m[sec]=compNow(sec)?.c||null;return CCM.m[sec]}
+const NW=sec=>{const cc=curComp(sec);return cc?compSpan(cc).T:SEC[sec].N};
+function compNow(sec){const t=today(),l=compsOf(sec),i=l.findIndex(c=>c.d>=t);if(i<0||!SEC[sec])return null;const c=l[i],{T,m0}=compSpan(c),mt=monday(todayN()),mr=monday(dayOfStr(c.d)),left=Math.round((mr-mt)/7);
+ return{c,T,w:Math.min(T,Math.max(1,Math.round((mt-m0)/7)+1)),days:dayOfStr(c.d)-todayN(),left,race:left==0}}
 function compLine(sec){const cp=compNow(sec);if(!cp)return '';return '<div class="cdown"><span aria-hidden="true">🏁</span><b>'+esc(cp.c.n)+'</b><span>'+(cp.days==0?'¡Hoy es el día!':cp.days==1?'Falta 1 día':'Faltan '+cp.days+' días')+'</span></div>'}
 let compOpen=false;
 function compHtml(sec){const cp=compNow(sec),l=compsOf(sec),t=today(),last=simLast();
  let h='<details class="comp pan"'+(compOpen?' open':'')+'><summary><span class="ct">🏁 Competición</span><span class="cs">'+(cp?(cp.days==0?'¡Hoy!':cp.days==1?'Falta 1 día':'Faltan '+cp.days+' días'):'Añade tu fecha')+'</span></summary><div class="cin">';
- if(cp)h+='<div class="cn"><b>'+esc(cp.c.n)+'</b><span class="mut">'+esc(fmt(cp.c.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div><p class="mut">'+(cp.race?'Semana de la carrera. Haz 2 sesiones cortas y suaves y descansa los 2 días antes.':'Plan ajustado a tu fecha. Esta semana toca la semana '+cp.w+' de '+SEC[sec].N+'.')+'</p>';
+ if(cp)h+='<div class="cn"><b>'+esc(cp.c.n)+'</b><span class="mut">'+esc(fmt(cp.c.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div><p class="mut">'+(cp.race?'Semana de la carrera. Haz 2 sesiones cortas y suaves y descansa los 2 días antes.':'Tu plan dura '+cp.T+' semanas, hasta el día de la carrera. Esta semana es la '+cp.w+'.')+'</p>';
  else h+='<p class="mut">Pon la fecha de tu competición y el plan se ajusta solo a las semanas que quedan.</p>';
  if(sec=='hyrox'&&last)h+='<p class="mut">Último simulacro <b class="ink">'+hms(last.tot)+'</b>'+(last.est?'. Tiempo estimado de carrera <b class="ink">'+hms(last.est)+'</b>':'')+'</p>';
  if(l.length)h+='<ul class="clist">'+l.map(c=>'<li class="'+(c.d<t?'past':'')+'"><span><b>'+esc(c.n)+'</b><small>'+esc(fmt(c.d,{day:'numeric',month:'short',year:'numeric'}))+(c.d<t?' · hecha':'')+'</small></span><button class="ghost small" data-cpdel="'+esc(c.id)+'" aria-label="Borrar competición">✕</button></li>').join('')+'</ul>';
@@ -1663,10 +1665,10 @@ if(window.__installEvt)$('install').hidden=false;
 $('install').onclick=async()=>{const e=window.__installEvt;if(!e)return;e.prompt();await e.userChoice.catch(()=>{});window.__installEvt=null;$('install').hidden=true};
 function busy(){return !$('wo').hidden||!$('sheet').hidden||!$('sum').hidden||(document.activeElement&&/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))}
 
-syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:SEC[S.sec].N}
+syncCx();{const nu=nextUp(S.sec);cur=nu?nu[0]:NW(S.sec)}
 
 // ===== AVISOS AL ENTRAR =====
-const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de disciplinas','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título de la disciplina para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Carrera híbrida renovada: sesiones cortas, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['Funcional renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']},{v:9,d:'2026-12-18',items:['Las cuentas nuevas usan tu correo, y puedes recuperar la contraseña. Si entras con usuario, añade tu correo en Perfil › Ajustes','Política de privacidad y opción de borrar tu cuenta con todos tus datos, en Perfil › Ajustes','Hyrox pasa a llamarse Carrera híbrida y CrossFit pasa a ser Funcional. Los planes siguen igual']},{v:10,d:'2026-12-18',items:['Zarpa ya está en inglés y francés: cambia el idioma en Perfil › Ajustes o en la pantalla de entrar']},{v:11,d:'2026-12-18',items:['Modo competición: en Plan añade la fecha de tu prueba y el plan se ajusta solo a las semanas que quedan','Dobles: elige pareja en tu liga, sumad puntos juntos y completad el reto semanal de pareja','Simulacro con parciales: cronometra cada carrera y estación, compáralo con el anterior y mira tu tiempo estimado de carrera','El botón atrás te lleva a Hoy, y desde Hoy sales de la app pulsando dos veces']},{v:12,d:'2026-12-18',items:['Funcional más completo: 2 ejercicios más en cada sesión antes del WOD']},{v:13,d:'2026-12-19',f:1,items:['Elige entre 5 dinosaurios en Perfil › Cambiar dinosaurio','Al añadir un día extra te propongo entrenos ya hechos','Ahora te aviso yo de las novedades y te enseño dónde están','Mándanos tus ideas desde Perfil › Ajustes › Sugerencias'],tour:[{v:'perfil',sel:'#dinob',h:'Tu dinosaurio, a tu gusto',t:'Toca aquí y elige entre 5 dinosaurios. Tu nivel no cambia.'},{v:'plan',sel:'#addday',h:'Días extra con propuestas',t:'Toca aquí y elige una propuesta de entreno, o créalo desde cero.'},{v:'plan',sel:'#compbox',h:'Competición',t:'Pon la fecha de tu prueba y el plan se ajusta solo.'},{v:'retos',sel:'[data-lt=do]',h:'Dobles',t:'Elige pareja en tu liga y sumad puntos juntos.'}]},{v:14,d:'2026-12-18',f:1,items:['Carrera híbrida: los pesos de cada estación vienen puestos según tu semana, y al tocar ✓ se guarda el tiempo de cada parte','Sin descanso entre series en Carrera híbrida y Funcional','La pantalla se queda encendida mientras entrenas']}];
+const NEWS=[{v:1,d:'2026-12-17',items:['Plancha, plancha lateral y hollow hold se apuntan en segundos','«Terminar entreno» ahora está al final de la lista','Crunch en lugar del dead bug','Calentamiento visible en cada sesión, en Hoy y en el Plan','Movilidad articular: elígela en el desplegable de disciplinas','Una frase motivacional nueva cada día','Perfil: tu cuerpo, calorías y macros por día, evolución del peso y suplementación']},{v:2,d:'2026-12-17',items:['Tu mascota ahora es un dinosaurio con manchas de leopardo: nace del huevo y evoluciona hasta Leyenda']},{v:3,d:'2026-12-17',items:['Ojo: si pasas 10 días sin entrenar, tu mascota baja un nivel, y otro más cada 10 días. También cuenta en las ligas']},{v:4,d:'2026-12-17',items:['Nuevo diseño: 4 pestañas y un botón central rojo para empezar el entreno de hoy','Desliza el dedo para cambiar de pestaña. El botón atrás del móvil ya no cierra la app','Toca el título de la disciplina para cambiar de disciplina o ir a Movilidad','Anillos en Hoy: días de la semana, nivel de la mascota y kcal (toca el anillo para apuntar lo que comes)','Temporizador para la plancha y cronómetro para WOD y cardio','15 medallas y un resumen semanal cada lunes','Toca a tu mascota: salta. Y celebra contigo al terminar cada entreno']},{v:5,d:'2026-12-17',items:['Musculación renovada: 5 días por semana con máquinas, Smith y poleas (empuje, pierna, pierna posterior, tirón) y un día solo de core']},{v:6,d:'2026-12-17',items:['Los kilos que apuntas se guardan al marcar la serie y te salen puestos la próxima vez','La cuenta atrás del descanso se queda fija abajo aunque te muevas por la pantalla','«− Serie» y «Quitar ejercicio» ahora están al lado de «+ Serie»']},{v:7,d:'2026-12-17',items:['Carrera híbrida renovada: sesiones cortas, con carrera y estaciones reales, y un mini simulacro cada semana','Nueva disciplina: Running desde cero, con técnica de carrera, rodajes y tiradas','Botón rojo de YouTube en cada ejercicio para ver cómo se hace']},{v:8,d:'2026-12-17',items:['Funcional renovado: 12 semanas con ejercicios y WODs distintos cada semana (AMRAP, EMOM, intervalos, escaleras y una prueba final)']},{v:9,d:'2026-12-18',items:['Las cuentas nuevas usan tu correo, y puedes recuperar la contraseña. Si entras con usuario, añade tu correo en Perfil › Ajustes','Política de privacidad y opción de borrar tu cuenta con todos tus datos, en Perfil › Ajustes','Hyrox pasa a llamarse Carrera híbrida y CrossFit pasa a ser Funcional. Los planes siguen igual']},{v:10,d:'2026-12-18',items:['Zarpa ya está en inglés y francés: cambia el idioma en Perfil › Ajustes o en la pantalla de entrar']},{v:11,d:'2026-12-18',items:['Modo competición: en Plan añade la fecha de tu prueba y el plan se ajusta solo a las semanas que quedan','Dobles: elige pareja en tu liga, sumad puntos juntos y completad el reto semanal de pareja','Simulacro con parciales: cronometra cada carrera y estación, compáralo con el anterior y mira tu tiempo estimado de carrera','El botón atrás te lleva a Hoy, y desde Hoy sales de la app pulsando dos veces']},{v:12,d:'2026-12-18',items:['Funcional más completo: 2 ejercicios más en cada sesión antes del WOD']},{v:13,d:'2026-12-19',f:1,items:['Elige entre 5 dinosaurios en Perfil › Cambiar dinosaurio','Al añadir un día extra te propongo entrenos ya hechos','Ahora te aviso yo de las novedades y te enseño dónde están','Mándanos tus ideas desde Perfil › Ajustes › Sugerencias'],tour:[{v:'perfil',sel:'#dinob',h:'Tu dinosaurio, a tu gusto',t:'Toca aquí y elige entre 5 dinosaurios. Tu nivel no cambia.'},{v:'plan',sel:'#addday',h:'Días extra con propuestas',t:'Toca aquí y elige una propuesta de entreno, o créalo desde cero.'},{v:'plan',sel:'#compbox',h:'Competición',t:'Pon la fecha de tu prueba y el plan se ajusta solo.'},{v:'retos',sel:'[data-lt=do]',h:'Dobles',t:'Elige pareja en tu liga y sumad puntos juntos.'}]},{v:14,d:'2026-12-18',f:1,items:['Carrera híbrida: los pesos de cada estación vienen puestos según tu semana, y al tocar ✓ se guarda el tiempo de cada parte','Sin descanso entre series en Carrera híbrida y Funcional','La pantalla se queda encendida mientras entrenas']},{v:15,d:'2026-12-18',f:1,items:['Si pones una competición, tu plan dura justo hasta ese día y cada semana muestra sus fechas'],tour:[{v:'plan',sel:'#compbox',h:'Plan hasta tu carrera',t:'Añade aquí tu competición y el plan tendrá las semanas justas hasta ese día.'}]}];
 
 function nfOpen(html){$('nf').innerHTML='<div class="nfb" role="dialog" aria-modal="true" aria-labelledby="nft">'+html+'</div>';$('nf').hidden=false}
 function nfClose(){$('nf').hidden=true;$('nf').innerHTML=''}
