@@ -1,5 +1,5 @@
 // Service worker de Zarpa: funciona sin conexión y se actualiza solo.
-const V = 'zarpa-v34';
+const V = 'zarpa-v35';
 const SHELL = ['./', 'index.html', 'fb.js', 'firebase-config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   const same = u.origin === location.origin;
   if (!same && !/fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) return;
   // Red primero (para recibir cambios), caché si no hay conexión
-  e.respondWith(fetch(r).then((res) => {
+  e.respondWith(fetch(r, same ? { cache: 'no-cache' } : undefined).then((res) => {
     if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); }
     return res;
   }).catch(() => caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('index.html') : undefined))));
