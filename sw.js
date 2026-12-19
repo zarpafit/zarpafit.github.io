@@ -1,5 +1,5 @@
 // Service worker de Zarpa: funciona sin conexión y se actualiza solo.
-const V = 'zarpa-v35';
+const V = 'zarpa-v36';
 const SHELL = ['./', 'index.html', 'fb.js', 'firebase-config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
