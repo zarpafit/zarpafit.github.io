@@ -29,5 +29,15 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == uid;
       }
     }
+    // Registro de altas: cada persona escribe solo su ficha (fecha de alta y última vez que abrió la app).
+    // Solo el creador de la app puede leer la lista.
+    match /reg/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['t', 'last'])
+                    && request.resource.data.t is number
+                    && request.resource.data.last is number;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == 'ADMIN_UID';
+    }
   }
 }

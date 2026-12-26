@@ -392,6 +392,7 @@ details.warm ul{margin:6px 0 2px;padding-left:18px;font-size:15px}
   <div class="acts"><button class="ghost" id="install" hidden>Instalar en la pantalla de inicio</button><button class="ghost" id="logout">Cerrar sesión</button></div>
   <p class="dim" id="iosins" hidden style="margin:0;font-size:13px">En iPhone: abre la app en Safari, toca Compartir y luego «Añadir a pantalla de inicio».</p>
  </div>
+ <div class="prof pan" id="admbox" hidden><h3>Solo para ti</h3><p class="mut" style="margin:0">Esto solo lo ve el creador de la app.</p><div class="acts"><button class="ghost" id="admb">📊 Personas inscritas</button></div></div>
  <div class="prof pan"><h3>Idioma</h3>
   <select id="langsel" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select>
  </div>
@@ -1725,6 +1726,22 @@ $('sugb').onclick=()=>{const t=$('sugt').value.trim();if(!t){toast('Escribe tu s
  document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
  document.addEventListener('dragstart',e=>e.preventDefault());
  document.addEventListener('gesturestart',e=>e.preventDefault());}
+
+// ===== REGISTRO DE ALTAS Y CONTADOR (solo el creador) =====
+const ADMH='d4f653db7cf0e515b5d5d29fa02247d6ec21c804deac124bfbe078b6c8ea76d5',ME=String(FB.legacy?FB.username+'@entreno-hyrox.app':FB.email||'').toLowerCase();
+(function(){try{const d=new Date().toISOString().slice(0,10),k=FB.uid+d;if(FB.reg&&localStorage.getItem('zarpa-reg')!==k)FB.reg({t:FB.created||Date.now(),last:Date.now()}).then(()=>localStorage.setItem('zarpa-reg',k)).catch(()=>{})}catch(e){}})();
+(async function(){try{if(!FB.regList||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ME)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h==ADMH){$('admbox').hidden=false;$('admb').onclick=openAdm}}catch(e){}})();
+async function admSetup(){let r='';try{r=(await (await fetch('firestore.rules',{cache:'no-cache'})).text()).replace('ADMIN_UID',FB.uid)}catch(e){}
+ $('sh').innerHTML='<h3>Personas inscritas</h3><p class="mut" style="margin:0 0 8px">Falta un paso, solo una vez: dar permiso a tu cuenta en Firebase.</p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Toca «Copiar reglas».</li><li>Abre Firebase, borra todo lo que hay en Reglas, pega y toca «Publicar».</li><li>Vuelve aquí y toca «Probar otra vez».</li></ol><textarea id="admr" readonly style="min-height:120px;font-size:11px">'+esc(r)+'</textarea><div class="acts"><button class="btn" id="admc">Copiar reglas</button><a class="ghost" href="https://console.firebase.google.com/project/entreno-f812b/firestore/rules" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Abrir Firebase</a><button class="ghost" id="admt">Probar otra vez</button></div>';
+ $('admc').onclick=async()=>{try{await navigator.clipboard.writeText(r);toast('Reglas copiadas')}catch(e){$('admr').select();document.execCommand('copy');toast('Reglas copiadas')}};$('admt').onclick=openAdm}
+async function openAdm(){$('sh').innerHTML='<h3>Personas inscritas</h3><p class="mut">Cargando…</p>';$('sheet').hidden=false;
+ let L;try{L=await FB.regList()}catch(e){if(/permission/i.test(e?.code||e?.message||''))return admSetup();$('sh').innerHTML='<h3>Personas inscritas</h3><p class="mut">No se ha podido leer. Revisa tu conexión.</p>';return}
+ const now=Date.now(),D=864e5,n=x=>L.filter(x).length,mo={};
+ for(const r of L){const d=new Date(r.t||r.last||now),k=d.getFullYear()+'-'+pad(d.getMonth()+1);mo[k]=(mo[k]||0)+1}
+ const MN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],ks=Object.keys(mo).sort().reverse().slice(0,6),mx=Math.max(1,...ks.map(k=>mo[k]));
+ $('sh').innerHTML='<h3>Personas inscritas</h3><div class="stat"><div><b>'+L.length+'</b>En total</div><div><b>'+n(r=>now-(r.t||0)<7*D)+'</b>Nuevas esta semana</div><div><b>'+n(r=>now-(r.last||0)<7*D)+'</b>Activas esta semana</div></div>'+
+  '<h3 style="margin-top:16px">Altas por mes</h3><ul class="blog">'+ks.map(k=>'<li><span style="min-width:72px">'+MN[+k.slice(5)-1]+' '+k.slice(0,4)+'</span><span style="flex:1;margin:0 10px;height:8px;border-radius:4px;background:#222;overflow:hidden"><i style="display:block;height:100%;width:'+(mo[k]/mx*100)+'%;background:var(--acc)"></i></span><b>'+mo[k]+'</b></li>').join('')+'</ul>'+
+  '<p class="dim" style="font-size:13px;margin-top:12px">Cuenta a quien ha abierto la app desde el 26 de diciembre. Quien se apuntó antes aparece en cuanto vuelve a entrar. «Activas» son las personas que han abierto la app en los últimos 7 días.</p>'}
 
 // ===== ELEGIR DINOSAURIO =====
 function openDino(){const r=rankOf(xpTotal()),t=Math.max(3,r.t);
